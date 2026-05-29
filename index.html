@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a5c45">
+<title>Abiye's Wound Care App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{
+  --g900:#052e1c;--g800:#0a5c45;--g700:#0d7a5c;--g600:#11956f;--g500:#16b887;--g400:#3dd4a3;--g100:#d4f5ea;--g50:#edfaf4;
+  --a600:#b45309;--a100:#fef3c7;
+  --r600:#be123c;--r100:#ffe4e6;
+  --b600:#1d4ed8;--b100:#dbeafe;
+  --p600:#6d28d9;--p100:#ede9fe;
+  --n900:#111827;--n700:#374151;--n500:#6b7280;--n300:#d1d5db;--n200:#e5e7eb;--n100:#f3f4f6;--n50:#f9fafb;
+  --w:#fff;--rm:8px;--rl:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'DM Sans',sans-serif;font-size:14px;background:#f0f4f8;color:var(--n900);line-height:1.5}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:999;background:var(--g800);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s,visibility .6s}
+#splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+.sp-icon{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center}
+.sp-icon i{font-size:40px;color:#fff}
+.sp-title{font-family:'DM Serif Display',serif;font-size:30px;color:#fff;text-align:center;line-height:1.2}
+.sp-sub{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.5px;text-transform:uppercase}
+.sp-bar{width:180px;height:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+.sp-fill{height:3px;background:var(--g400);border-radius:3px;animation:spl 2s ease forwards}
+@keyframes spl{from{width:0}to{width:100%}}
+
+/* LAYOUT */
+#app{max-width:900px;margin:0 auto;padding:0 0 60px}
+
+/* HEADER */
+.hdr{background:var(--g800);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;border-radius:0 0 20px 20px;box-shadow:0 4px 20px rgba(10,92,69,.25)}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hdr-ico{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center}
+.hdr-ico i{font-size:24px;color:#fff}
+.hdr-name{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1.1}
+.hdr-dt{font-size:12px;color:rgba(255,255,255,.7);text-align:right}
+
+/* SECTION TITLES */
+.sec-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--g800);margin:32px 32px 14px;padding-bottom:10px;border-bottom:2px solid var(--g100);display:flex;align-items:center;gap:10px}
+.sec-title i{font-size:22px;color:var(--g500)}
+.sec-title span.sec-sub{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--n500);font-weight:400;margin-left:auto}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 32px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:0 32px}
+.grid-1{display:grid;grid-template-columns:1fr;gap:16px;padding:0 32px}
+.full{padding:0 32px}
+
+/* CARDS */
+.card{background:var(--w);border-radius:var(--rl);border:1px solid var(--n200);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ch{padding:11px 15px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--n100);background:var(--n50)}
+.cd{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ct{font-size:11px;font-weight:600;color:var(--n700);flex:1;letter-spacing:.3px;text-transform:uppercase}
+.bdg{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.cb{padding:13px 15px}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;font-weight:500;padding:6px 13px;border-radius:20px;border:1px solid var(--n300);background:var(--w);color:var(--n500);cursor:pointer;transition:all .12s;user-select:none}
+.chip:hover{border-color:var(--g500);color:var(--g700)}
+.chip.on{background:var(--g700);color:#fff;border-color:var(--g700)}
+.chip.ow{background:var(--a600);color:#fff;border-color:var(--a600)}
+
+/* FORM */
+.fl{font-size:11px;font-weight:600;color:var(--n500);letter-spacing:.3px;text-transform:uppercase;margin-bottom:5px}
+input,textarea{width:100%;padding:9px 11px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--n300);border-radius:var(--rm);background:var(--w);color:var(--n900);transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+input:focus,textarea:focus{outline:none;border-color:var(--g600);box-shadow:0 0 0 3px rgba(17,149,111,.12)}
+input::placeholder,textarea::placeholder{color:var(--n300)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+/* BUTTONS */
+.btn{width:100%;padding:11px;border:none;border-radius:var(--rm);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s}
+.btn-g{background:var(--g700);color:#fff}
+.btn-g:hover{background:var(--g800)}
+.btn-r{background:var(--r600);color:#fff}
+.btn-r:hover{background:#9f1239}
+.cpy{width:100%;padding:10px;border:1px solid var(--g600);border-radius:var(--rm);background:var(--g50);color:var(--g800);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;margin-top:8px}
+.cpy:hover{background:var(--g100)}
+.cpy.done{background:var(--g700);color:#fff;border-color:var(--g700)}
+
+/* ALERTS */
+.ab{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:var(--rm);margin-top:10px}
+.ab i{font-size:16px;flex-shrink:0;margin-top:1px}
+.ab p{font-size:12px;line-height:1.55}
+.ab-w{background:var(--a100);border:1px solid #fbbf24}
+.ab-w i,.ab-w p{color:var(--a600)}
+.ab-r{background:var(--r100);border:1px solid #fb7185}
+.ab-r i,.ab-r p{color:var(--r600)}
+.ab-g{background:var(--g50);border:1px solid var(--g400)}
+.ab-g i,.ab-g p{color:var(--g800)}
+.ab-b{background:var(--b100);border:1px solid #93c5fd}
+.ab-b i,.ab-b p{color:var(--b600)}
+
+/* RECOMMENDATION */
+.rec{background:linear-gradient(135deg,var(--g50),#f0fdf9);border:1.5px solid var(--g400);border-radius:var(--rl);padding:14px 16px}
+.rec-lbl{font-size:10px;font-weight:700;color:var(--g600);letter-spacing:.7px;text-transform:uppercase}
+.rec-p{font-size:16px;font-weight:600;color:var(--g900);margin-top:4px}
+.rec-s{font-size:12px;color:var(--g700);margin-top:3px}
+.rec-r{font-size:11px;color:var(--g600);margin-top:6px;padding-top:6px;border-top:1px solid var(--g100)}
+
+/* ABPI */
+.abpi-box{border-radius:var(--rm);padding:14px;margin-top:10px;text-align:center}
+.abpi-box.ok{background:var(--g50);border:1px solid var(--g400)}
+.abpi-box.wn{background:var(--a100);border:1px solid #fbbf24}
+.abpi-box.er{background:var(--r100);border:1px solid #fb7185}
+.abpi-num{font-family:'DM Serif Display',serif;font-size:48px;line-height:1}
+.abpi-box.ok .abpi-num,.abpi-box.ok .abpi-lbl{color:var(--g800)}
+.abpi-box.wn .abpi-num,.abpi-box.wn .abpi-lbl{color:var(--a600)}
+.abpi-box.er .abpi-num,.abpi-box.er .abpi-lbl{color:var(--r600)}
+.abpi-lbl{font-size:13px;font-weight:500;margin-top:4px}
+.ref-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--n100)}
+.ref-row:last-child{border-bottom:none}
+.ref-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ref-range{font-size:12px;font-weight:600;color:var(--n500);width:76px;flex-shrink:0}
+.ref-lbl{font-size:12px;font-weight:500}
+
+/* MUST */
+.must-row{display:flex;align-items:center;padding:12px 0;border-bottom:1.5px solid var(--n200);gap:8px}
+.must-row:last-child{border-bottom:none}
+.must-q{font-size:13px;font-weight:600;color:var(--n900);flex:1;line-height:1.4}
+.must-q small{display:block;font-size:11px;font-weight:400;color:var(--n500);margin-top:3px}
+.must-btns{display:flex;gap:4px;flex-shrink:0}
+.mb{font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px;border:1.5px solid var(--n300);background:var(--w);color:var(--n700);cursor:pointer;transition:all .12s}
+.mb.on{background:var(--g700);color:#fff;border-color:var(--g700)}
+.score-wrap{text-align:center;padding:14px 0 8px}
+.score-n{font-family:'DM Serif Display',serif;font-size:56px;line-height:1}
+.score-n.lo{color:var(--g700)}.score-n.me{color:var(--a600)}.score-n.hi{color:var(--r600)}
+.score-c{font-size:16px;font-weight:700;margin-top:4px}
+.score-c.lo{color:var(--g700)}.score-c.me{color:var(--a600)}.score-c.hi{color:var(--r600)}
+
+/* TRACKER */
+.tr-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tr-wk{font-size:11px;color:var(--n500);width:68px;flex-shrink:0}
+.tr-bg{flex:1;background:var(--n200);border-radius:5px;height:26px;overflow:hidden}
+.tr-fill{height:26px;border-radius:5px;display:flex;align-items:center;padding-left:8px;transition:width .4s}
+.tr-fill span{font-size:11px;font-weight:600;color:#fff}
+.tr-arrow{width:20px;font-size:16px;text-align:center;flex-shrink:0}
+.vh-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--n100)}
+.vh-row:last-child{border-bottom:none}
+.vh-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.vh-date{font-size:11px;color:var(--n300);min-width:60px}
+.vh-info{font-size:12px;color:var(--n700);line-height:1.5}
+
+/* PU CLASSIFIER */
+.pu-head{padding:13px 15px;background:var(--n50);border-bottom:1px solid var(--n100)}
+.pu-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:5px}
+.pu-name{font-family:'DM Serif Display',serif;font-size:22px;color:var(--n900)}
+.pu-desc{font-size:13px;color:var(--n500);line-height:1.6;padding:13px 15px;border-bottom:1px solid var(--n100)}
+.pu-diff{font-size:11px;color:var(--n300);padding:10px 15px;font-style:italic;line-height:1.5}
+
+/* RED FLAGS */
+.rf-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--n100)}
+.rf-item:last-child{border-bottom:none}
+.rf-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rf-title{font-size:13px;font-weight:600;color:var(--n900)}
+.rf-sub{font-size:11px;color:var(--n500);margin-top:3px;line-height:1.5}
+
+/* REPORTING */
+.st-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--n100)}
+.st-row:last-child{border-bottom:none}
+.st-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+.st-num.sg{background:var(--g700);color:#fff}
+.st-num.si{background:var(--n200);color:var(--n500)}
+.st-chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--n300);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:1px;transition:all .15s}
+.st-chk.done{background:var(--g700);border-color:var(--g700)}
+.st-chk.done i{color:#fff;font-size:14px}
+.st-title{font-size:13px;font-weight:600;color:var(--n900)}
+.st-sub{font-size:11px;color:var(--n500);margin-top:2px;line-height:1.4}
+.prog-wrap{background:var(--n200);border-radius:10px;height:7px}
+.prog-fill{height:7px;border-radius:10px;background:var(--g600);transition:width .3s}
+.prog-lbl{font-size:11px;color:var(--n500);margin-top:4px}
+
+/* PAIN */
+.pain-row{display:flex;gap:4px;margin-top:8px}
+.pain-n{flex:1;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s}
+.pain-n.on{border-color:var(--n900);transform:scale(1.1)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-card{background:var(--n50);border-radius:var(--rm);padding:11px 13px;border:1px solid var(--n100)}
+.stat-lbl{font-size:10px;font-weight:600;color:var(--n300);letter-spacing:.3px;text-transform:uppercase}
+.stat-val{font-family:'DM Serif Display',serif;font-size:32px;color:var(--n900);margin-top:2px}
+
+/* HANDOVER */
+.ho-pt{background:var(--n50);border:1px solid var(--n200);border-radius:var(--rm);padding:12px 14px;margin-bottom:8px}
+.ho-pt:last-child{margin-bottom:0}
+.ho-name{font-size:13px;font-weight:600;color:var(--n900)}
+.ho-nhs{font-size:10px;color:var(--n300);margin-left:6px}
+.ho-detail{font-size:12px;color:var(--n500);margin-top:4px;line-height:1.5}
+.ho-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.ho-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+
+/* RIO NOTE */
+.rio-note{background:var(--n50);border:1px solid var(--n200);border-radius:var(--rm);padding:13px;font-size:12px;font-family:'Courier New',monospace;color:var(--n700);line-height:1.7;white-space:pre-wrap;min-height:120px}
+
+/* GUIDE */
+.guide-hero{background:linear-gradient(135deg,var(--g800),var(--g600));border-radius:var(--rl);padding:22px 24px;display:flex;align-items:center;gap:18px}
+.guide-hero-icon{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.guide-hero-icon i{font-size:30px;color:#fff}
+.guide-hero-title{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1.2}
+.guide-hero-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px}
+
+.guide-section{background:var(--w);border-radius:var(--rl);border:1px solid var(--n200);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.guide-header{padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;transition:background .15s}
+.guide-header:hover{background:var(--n50)}
+.guide-icon-wrap{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.guide-icon-wrap i{font-size:20px}
+.guide-header-text{flex:1}
+.guide-header-title{font-size:14px;font-weight:600;color:var(--n900)}
+.guide-header-sub{font-size:12px;color:var(--n500);margin-top:2px}
+.guide-chevron{font-size:20px;color:var(--n300);transition:transform .25s ease;flex-shrink:0}
+
+.guide-body{display:none;border-top:1px solid var(--n100)}
+.guide-intro{padding:13px 16px;font-size:13px;color:var(--n500);line-height:1.65;background:var(--n50);border-bottom:1px solid var(--n100)}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.guide-item{padding:15px 16px;border-bottom:1px solid var(--n100);border-right:1px solid var(--n100)}
+.guide-item:nth-child(even){border-right:none}
+.guide-item:last-child,.guide-item:nth-last-child(2):nth-child(odd){border-bottom:none}
+.guide-item-name{font-size:13px;font-weight:600;color:var(--n900);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gi-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.guide-simple{font-size:12px;color:var(--n700);line-height:1.65;margin-bottom:9px}
+.guide-analogy{font-size:12px;color:var(--g700);line-height:1.55;background:var(--g50);border-left:3px solid var(--g400);padding:7px 10px;border-radius:0 var(--rm) var(--rm) 0;margin-bottom:8px}
+.guide-action{font-size:11px;font-weight:600;color:var(--a600);background:var(--a100);padding:7px 10px;border-radius:var(--rm);display:block;line-height:1.5}
+
+/* ODD single item at end: full width */
+.guide-item.full-w{grid-column:1/-1;border-right:none}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .guide-grid{grid-template-columns:1fr}
+  .guide-item{border-right:none}
+  .guide-item:last-child{border-bottom:none}
+  .hdr{padding:14px 18px;border-radius:0 0 14px 14px}
+  .sec-title{margin:24px 18px 12px}
+  .grid-2,.grid-3,.grid-1,.full{padding:0 18px}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--n300);border-radius:4px}
+
+/* ── PATIENT SESSION MANAGER ── */
+.psm-bar{background:var(--g800);padding:12px 32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--g700)}
+.psm-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.5px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
+.psm-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.psm-tab{font-size:12px;font-weight:600;padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.psm-tab:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.6)}
+.psm-tab.active{background:#fff;color:var(--g800);border-color:#fff;font-weight:700}
+.psm-add{font-size:13px;font-weight:700;padding:7px 16px;border-radius:20px;border:2px solid #fff;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;font-family:'DM Sans',sans-serif}
+.psm-add:hover{background:rgba(255,255,255,.32);border-color:#fff}
+.psm-add:active{transform:scale(.96)}
+.psm-current{font-size:11px;color:rgba(255,255,255,.65);flex-shrink:0;white-space:nowrap;margin-left:4px}
+
+/* ── SAVED VISITS ── */
+.sv-card{background:var(--w);border-radius:var(--rl);border:1px solid var(--n200);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sv-empty{text-align:center;padding:32px 16px;color:var(--n300);font-size:13px}
+.sv-entry{border-bottom:1px solid var(--n100);padding:14px 16px}
+.sv-entry:last-child{border-bottom:none}
+.sv-entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sv-patient{font-size:13px;font-weight:700;color:var(--g800)}
+.sv-date{font-size:11px;color:var(--n300)}
+.sv-type{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-left:8px}
+.sv-detail{font-size:12px;color:var(--n700);line-height:1.5;margin-bottom:8px}
+.sv-note-preview{font-size:11px;font-family:'Courier New',monospace;color:var(--n500);background:var(--n50);border-radius:var(--rm);padding:8px 10px;line-height:1.6;max-height:80px;overflow:hidden;position:relative;margin-bottom:8px}
+.sv-note-preview::after{content:'';position:absolute;bottom:0;left:0;right:0;height:24px;background:linear-gradient(transparent,var(--n50))}
+.sv-actions{display:flex;gap:6px}
+.sv-btn{font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s}
+.sv-btn-copy{background:var(--g50);color:var(--g700);border:1px solid var(--g300,#86efac)}
+.sv-btn-copy:hover{background:var(--g100)}
+.sv-btn-del{background:var(--r100);color:var(--r600);border:1px solid #fca5a5}
+.sv-btn-del:hover{background:#fecaca}
+.sv-btn-view{background:var(--b100);color:var(--b600);border:1px solid #93c5fd}
+.sv-btn-view:hover{background:#bfdbfe}
+.sv-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
+.sv-modal-overlay.open{display:flex}
+.sv-modal{background:var(--w);border-radius:var(--rl);max-width:600px;width:90%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sv-modal-head{padding:16px 20px;border-bottom:1px solid var(--n200);display:flex;align-items:center;justify-content:space-between;background:var(--n50);border-radius:var(--rl) var(--rl) 0 0}
+.sv-modal-title{font-size:14px;font-weight:600;color:var(--n900)}
+.sv-modal-close{font-size:22px;color:var(--n500);cursor:pointer;line-height:1;border:none;background:none;padding:0}
+.sv-modal-body{padding:16px 20px;overflow-y:auto;flex:1}
+.sv-modal-note{font-size:12px;font-family:'Courier New',monospace;color:var(--n700);line-height:1.7;white-space:pre-wrap}
+.sv-modal-foot{padding:12px 20px;border-top:1px solid var(--n200);display:flex;gap:8px;justify-content:flex-end}
+
+@media(max-width:700px){
+  .psm-bar{padding:10px 18px;gap:6px}
+  .psm-tabs{flex-wrap:nowrap;overflow-x:auto}
+  .psm-tabs::-webkit-scrollbar{display:none}
+  .psm-add{padding:6px 12px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-icon"><i class="ti ti-heart-plus"></i></div>
+  <div class="sp-title">Abiye's Wound Care App</div>
+  <div class="sp-sub">Professional Wound Assessment Tool</div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+</div>
+
+<div id="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-ico"><i class="ti ti-heart-plus"></i></div>
+    <div>
+      <div class="hdr-name">Abiye's Wound Care App</div>
+    </div>
+  </div>
+  <div class="hdr-dt" id="hdr-dt"></div>
+</div>
+
+<!-- PATIENT SESSION MANAGER -->
+<div class="psm-bar">
+  <span class="psm-label">Select patient:</span>
+  <div class="psm-tabs" id="psm-tabs">
+    <div class="psm-tab active" onclick="switchPatient('A',this)" id="psm-tab-A">Patient A</div>
+    <div class="psm-tab" onclick="switchPatient('B',this)" id="psm-tab-B">Patient B</div>
+    <div class="psm-tab" onclick="switchPatient('C',this)" id="psm-tab-C">Patient C</div>
+    <div class="psm-tab" onclick="switchPatient('D',this)" id="psm-tab-D">Patient D</div>
+    <div class="psm-tab" onclick="switchPatient('E',this)" id="psm-tab-E">Patient E</div>
+  </div>
+  <button class="psm-add" onclick="addPatient()" id="psm-add-btn">
+    <i class="ti ti-plus"></i> Add Patient
+  </button>
+  <span class="psm-current" id="psm-current">Viewing: Patient A</span>
+</div>
+
+
+<!-- ═══════════════ 1. WOUND ASSESSMENT ═══════════════ -->
+<div class="sec-title"><i class="ti ti-clipboard-heart"></i>Wound Assessment — TIMES/SKIN Framework<span class="sec-sub">Complete each section</span></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#16b887"></div><span class="ct">T — Tissue type</span><span class="bdg" style="background:var(--g50);color:var(--g700)">Select one</span></div>
+    <div class="cb">
+      <div class="chips" id="c-tissue">
+        <div class="chip" onclick="pick(this,'c-tissue')">Necrotic</div>
+        <div class="chip on" onclick="pick(this,'c-tissue')">Granulating</div>
+        <div class="chip" onclick="pick(this,'c-tissue')">Sloughy</div>
+        <div class="chip" onclick="pick(this,'c-tissue')">Epithelialising</div>
+        <div class="chip" onclick="pick(this,'c-tissue')">Infected</div>
+        <div class="chip" onclick="pick(this,'c-tissue')">Fungating</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#be123c"></div><span class="ct">I — Infection signs</span><span class="bdg" style="background:var(--r100);color:var(--r600)">Multi-select</span></div>
+    <div class="cb">
+      <div class="chips" id="c-inf">
+        <div class="chip" onclick="tog(this)">Redness / erythema</div>
+        <div class="chip ow" onclick="tog(this)">Increased pain</div>
+        <div class="chip" onclick="tog(this)">Pyrexia</div>
+        <div class="chip" onclick="tog(this)">Offensive odour</div>
+        <div class="chip" onclick="tog(this)">Exudate change</div>
+        <div class="chip" onclick="tog(this)">Delayed healing</div>
+        <div class="chip" onclick="tog(this)">Spreading cellulitis</div>
+      </div>
+      <div class="ab ab-w" id="swab-alert"><i class="ti ti-flask"></i><p><strong>Swab indicated.</strong> Take photo, inform GP, consider antibiotics. Document vital signs.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#1d4ed8"></div><span class="ct">M — Moisture &amp; exudate</span></div>
+    <div class="cb">
+      <div class="chips" id="c-moist">
+        <div class="chip" onclick="pick(this,'c-moist')">Low</div>
+        <div class="chip on" onclick="pick(this,'c-moist')">Moderate</div>
+        <div class="chip" onclick="pick(this,'c-moist')">High</div>
+        <div class="chip" onclick="pick(this,'c-moist')">Severe</div>
+      </div>
+      <div style="margin-top:12px"><div class="fl">Wound dimensions (cm)</div>
+      <div class="row" style="margin-top:5px">
+        <div><input type="number" id="wl" placeholder="Length" step="0.1" oninput="uRec();uNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Length</div></div>
+        <div><input type="number" id="ww" placeholder="Width" step="0.1" oninput="uRec();uNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Width</div></div>
+        <div><input type="number" id="wd" placeholder="Depth" step="0.1" oninput="uRec();uNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Depth</div></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#d4537e"></div><span class="ct">E — Edge &amp; wound status</span></div>
+    <div class="cb">
+      <div class="fl">Wound status</div>
+      <div class="chips" id="c-status">
+        <div class="chip" onclick="pick(this,'c-status')">Improving</div>
+        <div class="chip on" onclick="pick(this,'c-status')">Static</div>
+        <div class="chip" onclick="pick(this,'c-status')">Deteriorating</div>
+        <div class="chip" onclick="pick(this,'c-status')">Suspicious</div>
+      </div>
+      <div class="fl" style="margin-top:12px">Edge features</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Undermining</div>
+        <div class="chip" onclick="tog(this)">Maceration</div>
+        <div class="chip" onclick="tog(this)">Callous edge</div>
+        <div class="chip" onclick="tog(this)">Rolled edge</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="full" style="margin-top:16px">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#16b887"></div><span class="ct">S — Surrounding skin</span></div>
+    <div class="cb">
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Healthy</div>
+        <div class="chip" onclick="tog(this)">Erythema</div>
+        <div class="chip" onclick="tog(this)">MASD</div>
+        <div class="chip" onclick="tog(this)">Fragile</div>
+        <div class="chip" onclick="tog(this)">Oedematous</div>
+        <div class="chip" onclick="tog(this)">Excoriation</div>
+        <div class="chip" onclick="tog(this)">Maceration</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="full" style="margin-top:16px">
+  <div class="rec">
+    <div class="rec-lbl">Recommended dressing</div>
+    <div class="rec-p" id="rec-p">AQUACEL® Ag+ Extra™</div>
+    <div class="rec-s" id="rec-s">Secondary: Kliniderm Foam Silicone Non-Adhesive</div>
+    <div class="rec-r" id="rec-r">Granulating · Moderate exudate · Infection signs present</div>
+  </div>
+</div>
+
+<!-- ═══════════════ 2. PAIN ═══════════════ -->
+<div class="sec-title"><i class="ti ti-heart-rate-monitor"></i>Pain Assessment</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#d85a30"></div><span class="ct">Pain level — NRS 0–10</span></div>
+    <div class="cb">
+      <div class="pain-row" id="pain-row">
+        <div class="pain-n on" style="background:#3b6d11" onclick="spain(0,this)">0</div>
+        <div class="pain-n" style="background:#639922" onclick="spain(1,this)">1</div>
+        <div class="pain-n" style="background:#97c459" onclick="spain(2,this)">2</div>
+        <div class="pain-n" style="background:#c0dd97;color:var(--n700)" onclick="spain(3,this)">3</div>
+        <div class="pain-n" style="background:#ef9f27" onclick="spain(4,this)">4</div>
+        <div class="pain-n" style="background:#ef9f27" onclick="spain(5,this)">5</div>
+        <div class="pain-n" style="background:#ba7517" onclick="spain(6,this)">6</div>
+        <div class="pain-n" style="background:#d85a30" onclick="spain(7,this)">7</div>
+        <div class="pain-n" style="background:#e24b4a" onclick="spain(8,this)">8</div>
+        <div class="pain-n" style="background:#a32d2d" onclick="spain(9,this)">9</div>
+        <div class="pain-n" style="background:#7f1d1d" onclick="spain(10,this)">10</div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--n500)">Selected: <span id="pain-disp" style="font-weight:700;color:var(--n900)">0 / 10 — None</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#6d28d9"></div><span class="ct">Type of pain &amp; relief</span></div>
+    <div class="cb">
+      <div class="fl">Type</div>
+      <div class="chips" id="c-ptype">
+        <div class="chip" onclick="pick(this,'c-ptype')">Nociceptive (sharp / throbbing)</div>
+        <div class="chip on" onclick="pick(this,'c-ptype')">Neuropathic (burning / tingling)</div>
+        <div class="chip" onclick="pick(this,'c-ptype')">Mixed</div>
+      </div>
+      <div class="fl" style="margin-top:10px">When</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">At rest</div>
+        <div class="chip on" onclick="tog(this)">On movement</div>
+        <div class="chip on" onclick="tog(this)">Dressing change</div>
+        <div class="chip" onclick="tog(this)">Overnight</div>
+      </div>
+      <div class="fl" style="margin-top:10px">Relief measures</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Analgesia prescribed</div>
+        <div class="chip" onclick="tog(this)">Dressing change helps</div>
+        <div class="chip" onclick="tog(this)">Positioning</div>
+        <div class="chip" onclick="tog(this)">None effective</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 3. ABPI ═══════════════ -->
+<div class="sec-title"><i class="ti ti-activity"></i>ABPI Calculator</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#1d4ed8"></div><span class="ct">Enter pressures</span></div>
+    <div class="cb">
+      <div class="fl">Ankle systolic pressure (mmHg)</div>
+      <input type="number" id="abpi-ankle" placeholder="e.g. 110" oninput="calcAbpi()" style="margin-top:5px">
+      <div class="fl" style="margin-top:12px">Brachial systolic pressure (mmHg)</div>
+      <input type="number" id="abpi-brachial" placeholder="e.g. 130" oninput="calcAbpi()" style="margin-top:5px">
+      <div id="abpi-out" class="abpi-box ok" style="display:none">
+        <div class="abpi-num" id="abpi-val">—</div>
+        <div class="abpi-lbl" id="abpi-lbl">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--n300)"></div><span class="ct">Reference ranges</span></div>
+    <div class="cb" style="padding:8px 15px">
+      <div class="ref-row"><div class="ref-dot" style="background:#e24b4a"></div><div class="ref-range">&lt; 0.6</div><span class="ref-lbl" style="color:#be123c">Vascular referral — no compression</span></div>
+      <div class="ref-row"><div class="ref-dot" style="background:#ef9f27"></div><div class="ref-range">0.6 – 0.8</div><span class="ref-lbl" style="color:var(--a600)">Mixed — reduced compression only</span></div>
+      <div class="ref-row"><div class="ref-dot" style="background:#639922"></div><div class="ref-range">0.8 – 1.3</div><span class="ref-lbl" style="color:#3b6d11">Full compression — safe</span></div>
+      <div class="ref-row"><div class="ref-dot" style="background:#e24b4a"></div><div class="ref-range">&gt; 1.3</div><span class="ref-lbl" style="color:#be123c">Calcification — vascular referral</span></div>
+      <div class="ab ab-r" style="margin-top:12px"><i class="ti ti-alert-triangle"></i><p>Advise patient to remove bandaging immediately if breathless, cramping, or toe discolouration.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 4. MUST ═══════════════ -->
+<div class="sec-title"><i class="ti ti-scale"></i>MUST Nutritional Screening<span class="sec-sub">BAPEN MUST · NICE CG32</span></div>
+<div class="grid-2">
+
+  <!-- LEFT CARD: MUST Steps 1-3 -->
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--a600)"></div><span class="ct">Steps 1–3: Score each parameter</span><span class="bdg" style="background:var(--a100);color:var(--a600)">Auto-scored</span></div>
+    <div class="cb" style="padding:0">
+
+      <!-- STEP 1: BMI CALCULATOR -->
+      <div style="padding:12px 15px;border-bottom:1.5px solid var(--n200)">
+        <div style="font-size:12px;font-weight:700;color:var(--a600);letter-spacing:.3px;text-transform:uppercase;margin-bottom:8px">Step 1 — BMI (kg/m²)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <div class="fl">Height</div>
+            <div style="display:flex;gap:6px;margin-top:5px">
+              <input type="number" id="must-height-cm" placeholder="cm" min="100" max="220" oninput="calcBMI()" style="flex:1">
+            </div>
+            <div style="font-size:10px;color:var(--n500);margin-top:3px">e.g. 165 cm</div>
+          </div>
+          <div>
+            <div class="fl">Weight</div>
+            <div style="display:flex;gap:6px;margin-top:5px">
+              <input type="number" id="must-weight-kg" placeholder="kg" min="20" max="300" oninput="calcBMI()" style="flex:1">
+            </div>
+            <div style="font-size:10px;color:var(--n500);margin-top:3px">e.g. 58 kg</div>
+          </div>
+        </div>
+        <div id="bmi-result" style="display:none;background:var(--n50);border:1px solid var(--n200);border-radius:var(--rm);padding:10px 12px;margin-bottom:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:11px;color:var(--n500);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Calculated BMI</div>
+              <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--n900)" id="bmi-val">—</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--n500)">BMI score</div>
+              <div style="font-family:'DM Serif Display',serif;font-size:28px" id="bmi-score-display">—</div>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:500;margin-top:4px" id="bmi-category"></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <div style="font-size:12px;font-weight:600;color:var(--n700);flex:1">Or select BMI score manually:</div>
+          <div class="must-btns">
+            <div class="mb on" id="bmi-btn-0" onclick="mpick(this,'bmi',0);clearBMICalc()">0 <span style="font-size:10px;font-weight:400">&gt;20</span></div>
+            <div class="mb" id="bmi-btn-1" onclick="mpick(this,'bmi',1);clearBMICalc()">1 <span style="font-size:10px;font-weight:400">18.5–20</span></div>
+            <div class="mb" id="bmi-btn-2" onclick="mpick(this,'bmi',2);clearBMICalc()">2 <span style="font-size:10px;font-weight:400">&lt;18.5</span></div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--n300);margin-top:6px;font-style:italic">If BMI cannot be measured, use MUAC or clinical judgement per BAPEN guidance</div>
+      </div>
+
+      <!-- STEP 2: WEIGHT LOSS -->
+      <div style="padding:12px 15px;border-bottom:1.5px solid var(--n200)">
+        <div style="font-size:12px;font-weight:700;color:var(--a600);letter-spacing:.3px;text-transform:uppercase;margin-bottom:6px">Step 2 — Unintentional weight loss (3–6 months)</div>
+        <div style="font-size:13px;font-weight:600;color:var(--n900);margin-bottom:8px">Has the patient lost weight unintentionally in the last 3–6 months?</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div class="must-btns">
+            <div class="mb" id="wl-btn-0" onclick="mpick(this,'wl',0)">0 <span style="font-size:10px;font-weight:400">&lt;5%</span></div>
+            <div class="mb on" id="wl-btn-1" onclick="mpick(this,'wl',1)">1 <span style="font-size:10px;font-weight:400">5–10%</span></div>
+            <div class="mb" id="wl-btn-2" onclick="mpick(this,'wl',2)">2 <span style="font-size:10px;font-weight:400">&gt;10%</span></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <div>
+            <div class="fl">Previous weight (kg)</div>
+            <input type="number" id="prev-weight" placeholder="e.g. 65" step="0.1" oninput="calcWeightLoss()" style="margin-top:5px">
+          </div>
+          <div>
+            <div class="fl">Current weight (kg)</div>
+            <input type="number" id="curr-weight" placeholder="e.g. 58" step="0.1" oninput="calcWeightLoss()" style="margin-top:5px">
+          </div>
+        </div>
+        <div id="wl-result" style="display:none;font-size:12px;font-weight:500;margin-top:6px;padding:6px 10px;border-radius:var(--rm)" id="wl-result"></div>
+      </div>
+
+      <!-- STEP 3: ACUTE ILLNESS -->
+      <div style="padding:12px 15px">
+        <div style="font-size:12px;font-weight:700;color:var(--a600);letter-spacing:.3px;text-transform:uppercase;margin-bottom:6px">Step 3 — Acute disease effect</div>
+        <div style="font-size:13px;font-weight:600;color:var(--n900);margin-bottom:4px">Is the patient acutely ill with no nutritional intake for &gt;5 days, or likely to have no intake?</div>
+        <div style="font-size:11px;color:var(--n500);margin-bottom:8px">Applies in acute care settings — if unsure, score 0 in community</div>
+        <div class="must-btns">
+          <div class="mb on" id="ill-btn-0" onclick="mpick(this,'ill',0)">0 — No</div>
+          <div class="mb" id="ill-btn-2" onclick="mpick(this,'ill',2)">+2 — Yes</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT CARD: RESULT -->
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--a600)"></div><span class="ct">Step 4–5: MUST result &amp; management</span></div>
+    <div class="cb">
+      <div class="score-wrap">
+        <div style="font-size:11px;font-weight:600;color:var(--n500);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px">Total MUST score</div>
+        <div class="score-n me" id="must-n">1</div>
+        <div class="score-c me" id="must-c">Medium risk</div>
+      </div>
+      <div class="ab ab-w" id="must-ab" style="margin-top:10px"><i class="ti ti-salad"></i><p id="must-adv">Observe. Document dietary intake. Repeat screening weekly (hospital) or monthly (community). Advise on food fortification, high-protein diet and adequate fluid intake. Consider dietitian referral if no improvement within 1–2 weeks.</p></div>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--n50);border-radius:var(--rm);border:1px solid var(--n200)">
+        <div style="font-size:11px;font-weight:700;color:var(--n700);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px">Score breakdown</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--n200)">
+          <span style="color:var(--n700)">Step 1 — BMI score</span><span style="font-weight:700;color:var(--n900)" id="score-bmi">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--n200)">
+          <span style="color:var(--n700)">Step 2 — Weight loss score</span><span style="font-weight:700;color:var(--n900)" id="score-wl">1</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--n200)">
+          <span style="color:var(--n700)">Step 3 — Acute illness score</span><span style="font-weight:700;color:var(--n900)" id="score-ill">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;font-weight:700">
+          <span style="color:var(--n900)">Total score</span><span style="color:var(--a600)" id="score-total">1</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:var(--n300);line-height:1.6;border-top:1px solid var(--n200);padding-top:10px">
+        <strong>Source:</strong> BAPEN Malnutrition Universal Screening Tool (MUST) · NICE CG32 Nutrition Support in Adults (2006, updated 2017)<br>
+        Always use clinical judgement alongside the MUST score. If objective measurements are unavailable, use MUAC or subjective criteria per full BAPEN MUST guidance.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ 5. WOUND TRACKER ═══════════════ -->
+<div class="sec-title"><i class="ti ti-chart-line"></i>Wound Size Tracker</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--g600)"></div><span class="ct">Size trend</span><span class="bdg" style="background:var(--g50);color:var(--g700)" id="trend-badge">Improving</span></div>
+    <div class="cb">
+      <div style="font-size:11px;color:var(--n300);margin-bottom:12px">Area = Length × Width (cm²)</div>
+      <div id="trend-bars"></div>
+      <div class="rec" id="trend-rec" style="margin-top:10px">
+        <div class="rec-lbl">Healing summary</div>
+        <div class="rec-p" id="trend-pct" style="font-size:13px">51% reduction over 4 visits</div>
+        <div class="rec-s" id="trend-est">Estimated closure in ~4 visits at current rate</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="ch"><div class="cd" style="background:var(--g500)"></div><span class="ct">Log this visit</span></div>
+      <div class="cb">
+        <div class="fl">Wound dimensions</div>
+        <div class="row" style="margin-top:5px">
+          <div><input type="number" id="tl" placeholder="L (cm)" step="0.1"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Length</div></div>
+          <div><input type="number" id="tw" placeholder="W (cm)" step="0.1"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Width</div></div>
+          <div><input type="number" id="tdep" placeholder="D (cm)" step="0.1"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Depth</div></div>
+        </div>
+        <div class="fl" style="margin-top:12px">Dressing applied</div>
+        <input type="text" id="tdr" placeholder="e.g. AQUACEL Ag+, Kliniderm secondary" style="margin-top:5px">
+        <button class="btn btn-g" style="margin-top:12px" onclick="saveVisit()"><i class="ti ti-plus"></i>Save this visit</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="cd" style="background:var(--n300)"></div><span class="ct">Visit history</span></div>
+      <div class="cb" style="padding:8px 15px"><div id="vh"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 6. PU CATEGORY ═══════════════ -->
+<div class="sec-title"><i class="ti ti-layers-subtract"></i>Pressure Ulcer / Skin Classifier</div>
+
+<!-- ROW 1: Selector + Classifier result -->
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:#6d28d9"></div><span class="ct">What do you observe?</span></div>
+    <div class="cb">
+      <div class="fl">Select the category that best describes what you see</div>
+      <select id="pu-select" onchange="pucat(this.value)" style="margin-top:6px;font-size:13px;padding:10px 12px;border:1px solid var(--n300);border-radius:var(--rm);background:var(--w);color:var(--n900);width:100%;cursor:pointer;font-family:'DM Sans',sans-serif;-webkit-appearance:auto">
+        <option value="">— Select a category —</option>
+        <option value="cat1">Category 1 — Non-blanchable redness, intact skin</option>
+        <option value="cat2">Category 2 — Partial thickness: blister or shallow ulcer</option>
+        <option value="cat3" selected>Category 3 — Full thickness: subcutaneous fat visible</option>
+        <option value="cat4">Category 4 — Full thickness: bone / tendon / muscle exposed</option>
+        <option value="dti">Deep Tissue Injury (DTI) — Purple / maroon discolouration</option>
+        <option value="unst">Unstageable — Eschar or slough obscuring depth</option>
+        <option value="masd">Moisture Lesion (MASD) — NOT a pressure ulcer</option>
+      </select>
+      <div style="margin-top:12px">
+        <div class="fl">Wound location</div>
+        <input type="text" id="pu-location" placeholder="e.g. Sacrum, left heel, right trochanter" oninput="uPuNote()" style="margin-top:5px">
+      </div>
+      <div style="margin-top:10px">
+        <div class="fl">Wound size (cm)</div>
+        <div class="row" style="margin-top:5px">
+          <div><input type="number" id="pu-len" placeholder="Length" step="0.1" oninput="uPuNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Length</div></div>
+          <div><input type="number" id="pu-wid" placeholder="Width" step="0.1" oninput="uPuNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Width</div></div>
+          <div><input type="number" id="pu-dep" placeholder="Depth" step="0.1" oninput="uPuNote()"><div style="font-size:10px;color:var(--n300);text-align:center;margin-top:2px">Depth</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="pu-card">
+    <div class="pu-head"><span class="pu-badge" id="pu-badge" style="background:var(--r100);color:var(--r600)">Report required — Datix</span><div class="pu-name" id="pu-name">Category 3</div></div>
+    <div class="pu-desc" id="pu-desc">Full thickness skin loss. Subcutaneous fat may be visible but bone, tendon or muscle not exposed. Slough may be present. May include undermining and tunnelling.</div>
+    <div style="padding:10px 15px" id="pu-alert-wrap"><div class="ab ab-r"><i class="ti ti-alert-triangle"></i><p id="pu-alert-txt">Cat 3 acquired in care — complete Datix, RAQS, safeguarding form, and Duty of Candour within 5 working days.</p></div></div>
+    <div class="pu-diff" id="pu-diff">Distinguish from MASD: pressure ulcers occur over bony prominences with defined edges; MASD occurs in moist areas without defined margins.</div>
+  </div>
+</div>
+
+<!-- ROW 2: Dressing recommendations -->
+<div class="full" style="margin-top:16px">
+  <div class="card" id="pu-dressing-card">
+    <div class="ch"><div class="cd" style="background:#16b887"></div><span class="ct" id="pu-dress-heading">Dressing recommendations — Category 3</span></div>
+    <div class="cb">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Treatment goal</div>
+          <div style="font-size:13px;color:var(--n700);line-height:1.6" id="pu-dress-goal">Manage exudate, debride slough, prevent infection, fill any cavity or undermining, promote granulation.</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Primary dressing</div>
+          <div style="font-size:13px;color:var(--n900);font-weight:500;line-height:1.7;white-space:pre-line" id="pu-dress-primary">AQUACEL Extra / AQUACEL Ribbon (cavity)&#10;Flaminal Forte (sloughy)&#10;AQUACEL Ag+ Extra (if infected)</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Secondary dressing</div>
+          <div style="font-size:13px;color:var(--n900);font-weight:500;line-height:1.7;white-space:pre-line" id="pu-dress-secondary">Kliniderm Foam Silicone NA&#10;Mepilex Border&#10;Urgostart Plus Border</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px 14px;background:var(--a100);border:1px solid #fbbf24;border-radius:var(--rm)">
+        <div style="font-size:11px;font-weight:700;color:var(--a600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Clinical notes &amp; technique</div>
+        <div style="font-size:13px;color:var(--a600);line-height:1.65" id="pu-dress-notes">If cavity or undermining present: pack fully with AQUACEL Ribbon or Flaminal — do not leave dead space. If sloughy: use Flaminal Forte for autolytic debridement. If infected: switch to antimicrobial primary (Ag+). Change frequency: daily to every 3 days depending on exudate. Refer to TVN urgently.</div>
+      </div>
+      <div style="margin-top:10px;padding:10px 14px;background:var(--r100);border:1px solid #fb7185;border-radius:var(--rm)">
+        <div style="font-size:11px;font-weight:700;color:var(--r600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Reporting &amp; escalation</div>
+        <div style="font-size:12px;color:var(--r600);line-height:1.6" id="pu-dress-additional">Datix: Complete same day. Reporting pathway: Datix → RAQS → Safeguarding → Duty of Candour → sign off within 5 working days.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: PU RIO Note Generator -->
+<div class="full" style="margin-top:16px">
+  <button class="btn btn-g" style="font-size:15px;padding:16px;border-radius:14px;box-shadow:0 4px 16px rgba(13,122,92,.3)" onclick="uPuNote();document.getElementById('pu-rio-out').scrollIntoView({behavior:'smooth',block:'start'})">
+    <i class="ti ti-file-medical" style="font-size:20px"></i> Generate Pressure Ulcer RIO Note
+  </button>
+</div>
+<div class="grid-2" style="margin-top:16px">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--p600)"></div><span class="ct">Pressure ulcer note details</span></div>
+    <div class="cb">
+      <div style="background:var(--p100);border:1.5px solid var(--p600);border-radius:var(--rm);padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+        <i class="ti ti-user" style="color:var(--p600);font-size:18px;flex-shrink:0"></i>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--p600);text-transform:uppercase;letter-spacing:.4px">Current patient</div>
+          <div style="font-size:15px;font-weight:700;color:var(--p600)" id="pu-patient-label">Patient A</div>
+        </div>
+        <button id="save-pu-btn" onclick="saveVisitRecord('pu')" style="margin-left:auto;padding:8px 16px;background:var(--p600);color:#fff;border:none;border-radius:var(--rm);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif"><i class="ti ti-device-floppy"></i> Save this visit</button>
+      </div>
+      <div class="fl">Dressing applied (primary)</div>
+      <input type="text" id="pu-dressing-used-primary" placeholder="e.g. AQUACEL Ag+ Extra" oninput="uPuNote()" style="margin-top:5px">
+      <div class="fl" style="margin-top:10px">Dressing applied (secondary)</div>
+      <input type="text" id="pu-dressing-used-secondary" placeholder="e.g. Kliniderm Foam Silicone" oninput="uPuNote()" style="margin-top:5px">
+      <div class="fl" style="margin-top:10px">Pressure-relieving equipment in place</div>
+      <input type="text" id="pu-equipment" placeholder="e.g. Alternating air mattress, heel offloading boots" oninput="uPuNote()" style="margin-top:5px">
+      <div class="fl" style="margin-top:10px">Your name and role</div>
+      <input type="text" id="pu-clinician" placeholder="e.g. A. Obi, Band 6 Community Nurse" oninput="uPuNote()" style="margin-top:5px">
+      <div class="fl" style="margin-top:10px">Next review date</div>
+      <input type="date" id="pu-review-date" oninput="uPuNote()" style="margin-top:5px">
+      <div class="fl" style="margin-top:10px">Plan / additional notes</div>
+      <textarea id="pu-plan-notes" rows="3" placeholder="e.g. Datix completed. GP informed. TVN referred." style="resize:none;margin-top:5px" oninput="uPuNote()"></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--p600)"></div><span class="ct">Generated pressure ulcer RIO note</span><span class="bdg" style="background:var(--p100);color:var(--p600)">Auto-built</span></div>
+    <div class="cb">
+      <div class="rio-note" id="pu-rio-out">Select a pressure ulcer category and enter dressing details — your PU RIO note will appear here.</div>
+      <button class="cpy" onclick="cpBtn('pu-rio-out',this)"><i class="ti ti-copy"></i>Copy PU note to clipboard</button>
+      <div style="margin-top:8px;font-size:11px;color:var(--n300);line-height:1.5">Always review and amend before saving. This tool supports documentation — it does not replace professional judgement.</div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════════ 7. RED FLAGS ═══════════════ -->
+<div class="sec-title"><i class="ti ti-alert-octagon"></i>Red Flags</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--r600)"></div><span class="ct">Systemic — call 999</span></div>
+    <div class="cb" style="padding:8px 15px">
+      <div class="rf-item"><div class="rf-ico" style="background:var(--r100)"><i class="ti ti-thermometer" style="color:var(--r600)"></i></div><div><div class="rf-title">Suspected sepsis</div><div class="rf-sub">Pyrexia, tachycardia, confusion, rigors, rapid deterioration.</div></div></div>
+      <div class="rf-item"><div class="rf-ico" style="background:var(--r100)"><i class="ti ti-heart-broken" style="color:var(--r600)"></i></div><div><div class="rf-title">Acute limb ischaemia</div><div class="rf-sub">Sudden pain, pallor, pulselessness, paralysis, paraesthesia.</div></div></div>
+      <div class="rf-item"><div class="rf-ico" style="background:var(--r100)"><i class="ti ti-lungs" style="color:var(--r600)"></i></div><div><div class="rf-title">DVT / breathlessness after compression</div><div class="rf-sub">Remove bandaging immediately. Call 999.</div></div></div>
+      <div class="rf-item"><div class="rf-ico" style="background:var(--r100)"><i class="ti ti-heart-rate-monitor" style="color:var(--r600)"></i></div><div><div class="rf-title">Acute heart failure</div><div class="rf-sub">Increasing oedema, SOB. Withhold compression. GP urgently.</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--a600)"></div><span class="ct">Wound — escalate today</span></div>
+    <div class="cb" style="padding:8px 15px">
+      <div class="rf-item"><div class="rf-ico" style="background:var(--a100)"><i class="ti ti-microscope" style="color:var(--a600)"></i></div><div><div class="rf-title">Suspected malignancy</div><div class="rf-sub">Rolled edges, bleeds easily, not healing after 12 weeks.</div></div></div>
+      <div class="rf-item"><div class="rf-ico" style="background:var(--a100)"><i class="ti ti-shield-exclamation" style="color:var(--a600)"></i></div><div><div class="rf-title">Safeguarding concern</div><div class="rf-sub">Wound inconsistent with history, patient appears fearful.</div></div></div>
+      <div class="rf-item"><div class="rf-ico" style="background:var(--a100)"><i class="ti ti-bandage" style="color:var(--a600)"></i></div><div><div class="rf-title">No healing at 4 weeks</div><div class="rf-sub">No reduction despite optimised treatment. Refer to TVN.</div></div></div>
+    </div>
+    <div style="padding:0 15px 15px">
+      <button class="btn btn-r" onclick="genEsc()"><i class="ti ti-urgent"></i>Generate escalation note</button>
+      <div class="card" id="esc-card" style="display:none;margin-top:12px">
+        <div class="ch"><div class="cd" style="background:var(--r600)"></div><span class="ct">Escalation note</span></div>
+        <div class="cb"><div class="rio-note" id="esc-txt"></div><button class="cpy" onclick="cpBtn('esc-txt',this)"><i class="ti ti-copy"></i>Copy to clipboard</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 8. REPORTING ═══════════════ -->
+<div class="sec-title"><i class="ti ti-file-report"></i>Pressure Ulcer Reporting <span class="sec-sub">Cat 3+ acquired in care</span></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--r600)"></div><span class="ct">5-step reporting pathway</span></div>
+    <div class="cb">
+      <div class="prog-wrap"><div class="prog-fill" id="rpt-prog" style="width:0%"></div></div>
+      <div class="prog-lbl" id="rpt-lbl">0 of 5 steps complete</div>
+    </div>
+    <div style="padding:0 15px 15px">
+      <div class="st-row"><div class="st-num sg">1</div><div style="flex:1"><div class="st-title">Complete Datix</div><div class="st-sub">Record Datix reference number on RIO</div><input type="text" placeholder="Datix reference number" style="margin-top:8px;font-size:12px"></div><div class="st-chk" onclick="stepChk(this)"></div></div>
+      <div class="st-row"><div class="st-num sg">2</div><div style="flex:1"><div class="st-title">Complete RAQS</div><div class="st-sub">Review pressure ulcer care against quality statements</div></div><div class="st-chk" onclick="stepChk(this)"></div></div>
+      <div class="st-row"><div class="st-num sg">3</div><div style="flex:1"><div class="st-title">Complete safeguarding form</div><div class="st-sub">All new Cat 3 patients MUST have a safeguarding form</div></div><div class="st-chk" onclick="stepChk(this)"></div></div>
+      <div class="st-row"><div class="st-num sg">4</div><div style="flex:1"><div class="st-title">Duty of candour</div><div class="st-sub">Existing patients on caseload only — not new patients</div></div><div class="st-chk" onclick="stepChk(this)"></div></div>
+      <div class="st-row"><div class="st-num si">5</div><div style="flex:1"><div class="st-title">Completion date</div><div class="st-sub">Signed off within 5 working days by team lead</div><input type="date" style="margin-top:8px;font-size:12px"></div><div class="st-chk" onclick="stepChk(this)"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--n300)"></div><span class="ct">PU anatomical location</span></div>
+    <div class="cb">
+      <div class="chips">
+        <div class="chip" onclick="pick(this,'c-puloc')">Sacrum</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Coccyx</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Heel</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Trochanter</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Buttock</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Ischeal tuberosity</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Posterior thigh</div>
+        <div class="chip" onclick="pick(this,'c-puloc')">Perianal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 10. RIO NOTE ═══════════════ -->
+<div class="full" style="margin-bottom:0">
+  <button class="btn btn-g" style="font-size:15px;padding:16px;border-radius:14px;box-shadow:0 4px 16px rgba(13,122,92,.3)" onclick="uNote();document.getElementById('rio-out').scrollIntoView({behavior:'smooth',block:'start'})">
+    <i class="ti ti-notes" style="font-size:20px"></i> Generate RIO Note from this assessment
+  </button>
+</div>
+<div class="sec-title"><i class="ti ti-notes"></i>RIO Note Generator</div>
+<div class="grid-1">
+  <div class="card">
+    <div class="ch"><div class="cd" style="background:var(--g600)"></div><span class="ct">Generated RIO note</span><span class="bdg" style="background:var(--g50);color:var(--g700)">Auto-built</span></div>
+    <div class="cb">
+      <div style="background:var(--g50);border:1.5px solid var(--g400);border-radius:var(--rm);padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+        <i class="ti ti-user" style="color:var(--g700);font-size:18px;flex-shrink:0"></i>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px">Current patient</div>
+          <div style="font-size:15px;font-weight:700;color:var(--g800)" id="rio-patient-label">Patient A</div>
+        </div>
+        <button id="save-wound-btn" id="save-wound-btn" onclick="saveVisitRecord('wound')" style="margin-left:auto;padding:8px 16px;background:var(--g700);color:#fff;border:none;border-radius:var(--rm);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif"><i class="ti ti-device-floppy"></i> Save this visit</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <div class="fl">Primary dressing used</div>
+          <input type="text" id="dressing-primary" placeholder="e.g. AQUACEL Ag+ Extra" oninput="uNote()" style="margin-top:5px">
+        </div>
+        <div>
+          <div class="fl">Secondary dressing used</div>
+          <input type="text" id="dressing-secondary" placeholder="e.g. Kliniderm Foam Silicone" oninput="uNote()" style="margin-top:5px">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div><div class="fl">Next review date</div><input type="date" id="review-date" oninput="uNote()" style="margin-top:5px"></div>
+        <div><div class="fl">Your name and role</div><input type="text" id="pt-clin" placeholder="e.g. A. Obi, Band 6 Nurse" oninput="uNote()" style="margin-top:5px"></div>
+      </div>
+      <div class="fl">Plan / additional notes</div>
+      <textarea id="plan-notes" rows="3" placeholder="e.g. Await swab results. Refer TVN if no improvement in 2 weeks." style="resize:none;margin-top:5px" oninput="uNote()"></textarea>
+      <div style="margin-top:14px">
+        <div class="rio-note" id="rio-out">Press "Generate RIO Note from this assessment" above, or enter dressing details and plan above — your structured RIO note will appear here.</div>
+        <button class="cpy" id="rio-cpy-btn" onclick="cpBtn('rio-out',this)"><i class="ti ti-copy"></i>Copy note to clipboard</button>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--n300);line-height:1.5">Always review and amend before saving. This tool supports clinical documentation — it does not replace professional judgement.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SAVED VISITS ═══════════════ -->
+<div class="sec-title"><i class="ti ti-device-floppy"></i>Saved Visits <span class="sec-sub" id="saved-count-label">0 visits saved</span></div>
+<div class="full">
+  <div class="sv-card" id="saved-visits-card">
+    <div class="sv-empty" id="sv-empty">
+      <i class="ti ti-clipboard-off" style="font-size:32px;color:var(--n200);display:block;margin-bottom:8px"></i>
+      No visits saved yet. Complete an assessment, generate a note, then press <strong>Save this visit</strong>.
+    </div>
+    <div id="sv-list"></div>
+  </div>
+</div>
+
+<!-- Modal for full note view -->
+<div class="sv-modal-overlay" id="sv-modal">
+  <div class="sv-modal">
+    <div class="sv-modal-head">
+      <div class="sv-modal-title" id="sv-modal-title">Visit note</div>
+      <button class="sv-modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="sv-modal-body">
+      <div class="sv-modal-note" id="sv-modal-note"></div>
+    </div>
+    <div class="sv-modal-foot">
+      <button class="cpy" style="margin:0;width:auto;padding:10px 20px" id="sv-modal-copy-btn" onclick="cpModalNote()"><i class="ti ti-copy"></i>Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 11. GUIDE ═══════════════ -->
+<div class="sec-title"><i class="ti ti-book-2"></i>Plain English Guide <span class="sec-sub">Tap any section to expand</span></div>
+<div class="full">
+  <div class="guide-hero" style="margin-bottom:16px">
+    <div class="guide-hero-icon"><i class="ti ti-book-2"></i></div>
+    <div>
+      <div class="guide-hero-title">Every term explained simply</div>
+      <div class="guide-hero-sub">Written so anyone can understand — tap a heading to see the full explanation with real-world analogies and clear actions</div>
+    </div>
+  </div>
+
+  <!-- G1: TISSUE TYPE -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('tissue')">
+      <div class="guide-icon-wrap" style="background:var(--g50)"><i class="ti ti-layers" style="color:var(--g700)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Tissue type</div><div class="guide-header-sub">What does the wound actually look like inside?</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-tissue"></i>
+    </div>
+    <div class="guide-body" id="gb-tissue">
+      <div class="guide-intro">When you look into a wound, what you see tells you exactly what stage of healing it is at. Think of it like looking at a garden — some soil is ready to grow, some still needs clearing first.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#2c2c2a"></span>Necrotic — black or dark brown dead tissue</div>
+          <div class="guide-simple">This is dead tissue. It looks dark brown or black and feels hard and leathery, or can be soft and soggy. The body cannot heal underneath it — the dead tissue blocks everything like a lid. It usually needs to be removed before healing can begin.</div>
+          <div class="guide-analogy">🌿 Like a fallen tree blocking sunlight from new plants. Once cleared away, healing can begin underneath.</div>
+          <span class="guide-action">Action: Use dressings that soften and remove dead tissue. Never debride on the feet without checking blood supply first.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>Sloughy — yellow or cream stringy tissue</div>
+          <div class="guide-simple">A layer of dead cells, bacteria, and fluid sitting on the wound surface. It looks yellow, cream, or greenish — stringy or slimy. It slows healing right down and needs removing so the wound bed is clean enough to heal properly.</div>
+          <div class="guide-analogy">🧽 Like limescale on a tap — it builds up and needs clearing before things can work properly again.</div>
+          <span class="guide-action">Action: Use dressings that draw out slough and keep the wound moist enough to clean itself.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Granulating — bright red or pink, bumpy surface</div>
+          <div class="guide-simple">New, healthy tissue growing in to fill the wound from the bottom up. It looks bright red or pink and has a bumpy, grainy surface — almost like a strawberry. This is a really good sign! The wound is actively rebuilding itself.</div>
+          <div class="guide-analogy">🍓 Each tiny bump is a new blood vessel growing to bring nutrients — new bricks being laid to rebuild a wall.</div>
+          <span class="guide-action">Action: Protect this tissue carefully. Use gentle, moist dressings that do not stick or damage the surface.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#f0997b"></span>Epithelialising — pale pink skin at the edges</div>
+          <div class="guide-simple">The final stage — new skin is growing across the top of the wound inwards from the edges, like a thin film spreading over the surface. The wound is nearly healed! The new skin is very fragile and tears easily.</div>
+          <div class="guide-analogy">🧩 Like the last few puzzle pieces being placed — the picture is almost complete. Be very careful not to disturb it.</div>
+          <span class="guide-action">Action: Use very gentle, non-stick dressings. Avoid anything that could tear the fragile new skin at the edges.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#be123c"></span>Infected — any tissue with infection signs</div>
+          <div class="guide-simple">Infection means bacteria have multiplied so much the body can no longer keep up. The wound might smell, feel warm, look angry around the edges, or produce more fluid. Infection stops healing completely and must be treated promptly.</div>
+          <div class="guide-analogy">🦠 Like weeds taking over a garden and choking the flowers. Until the bacteria are dealt with, nothing healthy can grow.</div>
+          <span class="guide-action">Action: Take a swab, inform the GP, use antimicrobial dressings (silver or iodine). Document everything.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6d28d9"></span>Fungating — irregular, cauliflower-like, fragile</div>
+          <div class="guide-simple">Caused by cancer cells growing through the skin. It can look like a cauliflower, is fragile, bleeds easily, and may have an unpleasant smell. These wounds rarely heal — the focus is on keeping the patient comfortable and managing symptoms.</div>
+          <div class="guide-analogy">🌸 Like a plant growing where it should not. The goal is gentle, kind management, not removal.</div>
+          <span class="guide-action">Action: Refer to TVN. Focus on odour control, comfort, preventing bleeding, and emotional support.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G2: INFECTION SIGNS -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('infection')">
+      <div class="guide-icon-wrap" style="background:var(--r100)"><i class="ti ti-virus" style="color:var(--r600)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Infection signs</div><div class="guide-header-sub">How to spot when bacteria are causing problems</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-infection"></i>
+    </div>
+    <div class="guide-body" id="gb-infection">
+      <div class="guide-intro">A wound always has some bacteria on it — that is completely normal. Infection means bacteria have multiplied so much the body can no longer fight them. Think of it like a city being overrun — a few visitors are fine, but a flood causes chaos.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Redness / erythema</div>
+          <div class="guide-simple">Skin around the wound looks red and angry. A small ring right at the edge can be a normal healing response. But if redness is spreading further away, feeling warm, or getting bigger between visits — that is a warning sign of spreading infection (cellulitis).</div>
+          <div class="guide-analogy">🔴 Like rings spreading from a stone dropped in water — the further the redness spreads, the more concerned you should be.</div>
+          <span class="guide-action">Action: Mark the edge with a pen and note the time. If it grows by next visit, escalate to GP immediately.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ef9f27"></span>Increased pain</div>
+          <div class="guide-simple">The patient says the wound hurts more than before. Pain is the body's alarm system. When it gets louder, something is changing. A wound that was comfortable but is now sore needs investigating even if nothing looks different on the surface.</div>
+          <div class="guide-analogy">🔔 Like a smoke alarm going off louder than usual — never just switch it off and ignore it.</div>
+          <span class="guide-action">Action: Compare to previous pain score. Unexplained increased pain is a key early infection sign — consider swabbing.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#be123c"></span>Pyrexia — raised body temperature</div>
+          <div class="guide-simple">The patient feels hot, feverish, shivery, or generally unwell. When bacteria enter the bloodstream, the whole body heats up to fight them. A high temperature alongside a wound is always a serious warning sign — infection may have spread beyond the wound.</div>
+          <div class="guide-analogy">🌡️ The central heating going to full blast to fight a cold — if it keeps rising, something bigger is wrong.</div>
+          <span class="guide-action">Action: Take vital signs immediately. Temp above 38°C with other signs — think sepsis. Contact GP urgently or call 999.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>Offensive odour</div>
+          <div class="guide-simple">The wound smells unpleasant — foul, sharp, fishy, or sickly sweet. Some bacteria produce gases and chemicals as they multiply, causing the bad smell. A noticeably smelly wound almost always means bacteria are multiplying faster than the body can cope.</div>
+          <div class="guide-analogy">🗑️ Like food left in a warm bin — the smell tells you something is breaking down that should not be.</div>
+          <span class="guide-action">Action: Note the type of odour. Take a swab. Consider antimicrobial dressings and odour-controlling products.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#1d4ed8"></span>Exudate change</div>
+          <div class="guide-simple">The fluid from the wound has changed in amount, colour, thickness, or smell. Clear or pale yellow fluid is normal. If it becomes cloudy, thick, green, grey, or brown — or suddenly much more — bacteria have become active and need addressing.</div>
+          <div class="guide-analogy">💧 Like clear stream water turning cloudy — something has contaminated it upstream.</div>
+          <span class="guide-action">Action: Note colour, consistency, and amount. Increase dressing frequency if saturating. Swab if concerned.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6b7280"></span>Delayed healing</div>
+          <div class="guide-simple">The wound has stopped improving across two or more visits with no obvious cause. A wound that was closing but has been the same size for three weeks is telling you something is wrong. This can be one of the quieter signs of infection — bacteria silently preventing progress.</div>
+          <div class="guide-analogy">⏳ Like a plant that refuses to grow despite being watered — something underground is blocking it.</div>
+          <span class="guide-action">Action: If static for 2+ weeks, take a swab, review nutrition, check pressure relief, consider TVN referral at 4 weeks.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G3: MOISTURE -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('moisture')">
+      <div class="guide-icon-wrap" style="background:var(--b100)"><i class="ti ti-droplet" style="color:var(--b600)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Moisture &amp; exudate</div><div class="guide-header-sub">Understanding wound fluid and why balance matters</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-moisture"></i>
+    </div>
+    <div class="guide-body" id="gb-moisture">
+      <div class="guide-intro">Exudate is the fluid that leaks out of a wound during healing. In small amounts it is helpful — it contains proteins and growth factors the wound needs. Too much or too little both cause problems. Getting the moisture balance right is one of the most important parts of wound care.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#3b6d11"></span>Low exudate</div>
+          <div class="guide-simple">The wound is quite dry — barely any fluid coming out. This sounds positive but actually slows healing. Wounds need a slightly moist environment to heal. A dry wound develops a hard crust at the surface and the edges can stick, preventing new skin from forming.</div>
+          <div class="guide-analogy">🏜️ Like a garden in a drought — without enough moisture, nothing grows. You need to add some back with the right dressing.</div>
+          <span class="guide-action">Action: Use dressings that keep moisture in or donate it back — hydrocolloids or hydrogels. Prevent drying out between visits.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ef9f27"></span>Moderate exudate</div>
+          <div class="guide-simple">A healthy amount of fluid — enough to stay moist and support healing, but not so much it leaks through. This usually indicates an active healing phase. Choose a dressing that manages the fluid without letting the surrounding skin get wet.</div>
+          <div class="guide-analogy">🌤️ Like just the right amount of rainfall — enough to keep things growing, not so much it causes flooding.</div>
+          <span class="guide-action">Action: Choose absorbent dressings such as foam or hydrofibre that maintain moisture balance without soaking surrounding skin.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>High exudate</div>
+          <div class="guide-simple">A lot of fluid coming out and dressings may need changing more frequently. The skin around the wound might start to look pale, wet, or wrinkled. High exudate can occur with infection, inflammation, or venous disease. If not managed, excess fluid begins to damage the healthy surrounding skin.</div>
+          <div class="guide-analogy">🌧️ Like heavy rain flooding a garden — the water itself starts damaging the healthy plants around it.</div>
+          <span class="guide-action">Action: Use highly absorbent dressings. Protect surrounding skin with barrier film or cream. Consider increasing visit frequency.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Severe exudate</div>
+          <div class="guide-simple">The wound is producing a very large amount of fluid that overwhelms dressings — soaking through within hours or requiring multiple changes per day. This is always a sign something significant is happening: heavy infection, very large wound, heart failure, or serious venous disease. Needs urgent investigation.</div>
+          <div class="guide-analogy">🌊 Like a burst pipe — manage the immediate flood, but find out urgently why it happened in the first place.</div>
+          <span class="guide-action">Action: Use super-absorbent dressings. Refer to TVN. Investigate the cause — infection, significant oedema, cardiac or renal problems.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G4: EDGE -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('edge')">
+      <div class="guide-icon-wrap" style="background:var(--p100)"><i class="ti ti-vector-triangle" style="color:var(--p600)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Edge &amp; wound status</div><div class="guide-header-sub">What the border and progress of the wound tells you</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-edge"></i>
+    </div>
+    <div class="guide-body" id="gb-edge">
+      <div class="guide-intro">The edges of a wound — and whether it is getting better, worse, or staying the same — are just as important as what is happening inside. The border is where healing either progresses or stalls.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#3b6d11"></span>Improving</div>
+          <div class="guide-simple">The wound is getting smaller with each visit. Edges are moving inwards — closing together. New pale pink skin may be visible growing from the border. All three dimensions should be reducing compared to last visit. This is exactly what you are aiming for.</div>
+          <div class="guide-analogy">📏 Like a puddle evaporating on a sunny day — it shrinks a little each time you check it, until eventually it is gone.</div>
+          <span class="guide-action">Action: Keep doing what is working. Document measurements every visit to demonstrate progress.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ef9f27"></span>Static</div>
+          <div class="guide-simple">The wound is not changing — the same size as last visit. A wound that refuses to move is telling you something is not right. It might be hiding a low-grade infection, the patient may not be eating well enough to heal, or the dressing may not be the right choice.</div>
+          <div class="guide-analogy">🚦 Like being stuck at a red light. Everything looks calm but nothing is moving. Time to investigate why.</div>
+          <span class="guide-action">Action: After two weeks of no progress, review everything — nutrition, dressing choice, infection risk, pressure relief. TVN referral at 4 weeks.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Deteriorating</div>
+          <div class="guide-simple">The wound is getting bigger, deeper, or more inflamed compared to last visit. Something is actively working against healing — spreading infection, unrelieved pressure, poor circulation, or the wrong dressing. A deteriorating wound needs more than just a dressing change.</div>
+          <div class="guide-analogy">🔥 Like a fire spreading instead of dying down. Act quickly to stop it getting worse.</div>
+          <span class="guide-action">Action: Escalate urgently. Contact the GP. Review all contributing factors. Refer to TVN. Document with photo.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6d28d9"></span>Undermining</div>
+          <div class="guide-simple">There is a hidden pocket of space under the skin around the wound edge — it has tunnelled under the surface. If you gently probe the edge, you can feel it extends further under the skin than the visible opening. This space traps bacteria and fluid, and must be filled with the right dressing to heal inside out.</div>
+          <div class="guide-analogy">🕳️ Like a rabbit burrow — the hole you see is much smaller than the tunnel underneath. You must fill the whole tunnel, not just block the entrance.</div>
+          <span class="guide-action">Action: Measure depth and direction using a clock-face reference. Use ribbon or cavity dressings. Document carefully each visit.</span>
+        </div>
+        <div class="guide-item full-w">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#be123c"></span>Suspicious appearance</div>
+          <div class="guide-simple">Something about the wound does not look right and does not fit with normal healing. Unusual rolled edges that curl under the wound border, bleeds very easily when barely touched, or just feels wrong. This can occasionally be a sign of cancer in or under the wound, and must never be dismissed.</div>
+          <div class="guide-analogy">🔍 Like a detective noticing something that does not add up — trust your clinical instinct and investigate rather than waiting.</div>
+          <span class="guide-action">Action: Photograph and document your concerns. Refer to GP and TVN. A wound not healed after 12 weeks always needs formal investigation.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G5: SURROUNDING SKIN -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('skin')">
+      <div class="guide-icon-wrap" style="background:var(--g50)"><i class="ti ti-hand-finger" style="color:var(--g700)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Surrounding skin</div><div class="guide-header-sub">The skin around the wound is part of the story</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-skin"></i>
+    </div>
+    <div class="guide-body" id="gb-skin">
+      <div class="guide-intro">The skin immediately around the wound tells you a huge amount — whether the wound is leaking too much, whether moisture is damaging healthy skin, or whether the body is reacting to dressings or products. Never overlook the area around the wound.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#3b6d11"></span>Healthy skin</div>
+          <div class="guide-simple">The skin around the wound looks completely normal — same colour as the rest of the body, firm, intact, not soggy or irritated. This is what you want to see. It means the dressing is the right size and absorbency, and surrounding skin is being protected effectively.</div>
+          <div class="guide-analogy">🌿 Like healthy grass around a flower bed — it shows the whole environment is in good condition.</div>
+          <span class="guide-action">Action: Continue current dressing. Apply a protective barrier film at each visit to maintain healthy skin condition.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Erythema — redness around the wound</div>
+          <div class="guide-simple">The skin around the wound looks red. A thin ring right at the edge can be a normal healing response. But if redness extends more than 1–2cm from the edge, feels warm, or is spreading between visits — this suggests infection is spreading into surrounding tissue (cellulitis).</div>
+          <div class="guide-analogy">🌊 Like red dye spreading in water — a small amount at the edge is normal, but if it keeps spreading outward, something is driving it.</div>
+          <span class="guide-action">Action: Mark the edge, note date and time. If spreading at next visit, inform GP the same day — cellulitis can progress quickly.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#1d4ed8"></span>Maceration</div>
+          <div class="guide-simple">The skin looks pale, soft, wrinkled, and waterlogged — like fingertips after a very long bath. This happens when the wound produces too much fluid and the dressing cannot absorb it all, leaving surrounding skin sitting in moisture. Waterlogged skin breaks down much more easily than normal skin.</div>
+          <div class="guide-analogy">🛁 Like leaving your hand in the bath too long — the skin turns white, wrinkly, and becomes much easier to damage.</div>
+          <span class="guide-action">Action: Switch to a more absorbent dressing. Apply barrier film or cream to protect surrounding skin before applying the dressing.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>MASD — moisture-associated skin damage</div>
+          <div class="guide-simple">Skin damage caused by prolonged contact with moisture — urine, faeces, wound fluid, or sweat. It appears as a diffuse, spread-out rash or redness in areas that are regularly wet, such as skin folds or the perianal area. It is NOT the same as a pressure ulcer, even though the two can look very similar.</div>
+          <div class="guide-analogy">☔ Like a nappy rash — the skin breaks down from sitting in moisture, not from being pressed down hard.</div>
+          <span class="guide-action">Action: Address the moisture source. Apply barrier cream every visit. Document as MASD — do NOT classify it as a pressure ulcer.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Excoriation</div>
+          <div class="guide-simple">The skin looks scratched, raw, or as if the very top layer has been rubbed away — thin, red, painful. This happens when wound fluid repeatedly leaks onto the skin, sticky dressings are pulled off too forcefully, or from excessive scratching. Dressing removal technique matters enormously.</div>
+          <div class="guide-analogy">🧲 Like repeatedly ripping a plaster off the same spot — it eventually takes a thin layer of skin with it each time.</div>
+          <span class="guide-action">Action: Switch to silicone-bordered dressings. Apply skin barrier film before the dressing. Soak stuck dressings before removal rather than pulling.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6b7280"></span>Oedema — swelling</div>
+          <div class="guide-simple">The skin is puffy and swollen, and may leave a temporary dent when pressed — pitting oedema. Swelling means fluid has built up in the tissues. It reduces blood flow to the wound, slows healing, and can indicate an underlying heart, kidney, or circulation problem.</div>
+          <div class="guide-analogy">💧 Like a sponge that absorbed far too much water — it becomes heavy and slow to respond, and everything around it gets soggy.</div>
+          <span class="guide-action">Action: Elevate the limb when resting. Consider compression if ABPI appropriate. Investigate cause of new or worsening oedema. Refer if uncertain.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G6: PAIN TYPE -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('pain')">
+      <div class="guide-icon-wrap" style="background:#faece7"><i class="ti ti-brain" style="color:#d85a30"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Type of pain</div><div class="guide-header-sub">Different pains mean different things — understanding which type helps treatment</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-pain"></i>
+    </div>
+    <div class="guide-body" id="gb-pain">
+      <div class="guide-intro">Pain is the body's alarm system. Not all wound pain feels the same — the type a patient describes gives you important clues about what is causing it and how to manage it. Always listen carefully and never dismiss wound pain.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Nociceptive — sharp, throbbing, or aching</div>
+          <div class="guide-simple">The most common type, caused by actual physical tissue damage — like a cut or bruise. It feels sharp, throbbing, or aching, gets worse when you touch or move the wound, and better when you rest. It is the body correctly signalling that something is damaged. It usually responds well to regular painkillers.</div>
+          <div class="guide-analogy">🔨 Like hitting your thumb with a hammer — the pain is immediate, direct, and exactly where the injury is.</div>
+          <span class="guide-action">Action: Note when it occurs — at rest, on movement, or during dressing changes. Consider timing painkillers 30–60 minutes before dressing changes.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6d28d9"></span>Neuropathic — burning, tingling, or electric shock</div>
+          <div class="guide-simple">Pain from damaged nerves rather than the wound itself. It feels like burning, electric shocks, shooting pain, tingling, or pins and needles. The patient might feel pain from things not normally painful — like light touch or a cool breeze. This does not always respond to regular painkillers because the problem is with nerve signalling.</div>
+          <div class="guide-analogy">⚡ Like a faulty electrical wire sparking unpredictably — the signal is misfiring, so the usual fix does not always work.</div>
+          <span class="guide-action">Action: Document separately. Discuss with GP — neuropathic medications such as gabapentin or amitriptyline may be needed.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>Background pain vs procedural pain</div>
+          <div class="guide-simple">Background pain is constant — always there even when the wound is not being touched. Procedural pain only happens during dressing changes or wound cleaning. Both matter and need to be assessed and documented separately. Procedural pain can often be helped by timing painkillers correctly and choosing dressings that lift off without trauma.</div>
+          <div class="guide-analogy">🎵 Background pain is a constant low hum. Procedural pain is a sudden loud note. Both are real — but they need different approaches.</div>
+          <span class="guide-action">Action: Ask about and document both. Record pain scores at rest and during dressing change. Choose atraumatic silicone dressings for painful wounds.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Pain that is getting worse</div>
+          <div class="guide-simple">If a patient says their pain has noticeably increased since the last visit — especially suddenly — this is a clinical red flag. Increasing pain is often one of the very first signs of infection developing, sometimes appearing before any visible changes. Never dismiss increasing pain as just the wound.</div>
+          <div class="guide-analogy">📈 Like a car engine getting louder and louder — something is wrong underneath, even if you cannot see it yet from the outside.</div>
+          <span class="guide-action">Action: Investigate immediately. Take a wound swab. Consider whether infection or deterioration is developing. Inform GP if pain increased significantly without clear explanation.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G7: PU CLASSIFIER -->
+  <div class="guide-section" style="margin-bottom:12px">
+    <div class="guide-header" onclick="gOpen('pucat')">
+      <div class="guide-icon-wrap" style="background:var(--p100)"><i class="ti ti-layers-subtract" style="color:var(--p600)"></i></div>
+      <div class="guide-header-text"><div class="guide-header-title">Pressure ulcer / skin classifier</div><div class="guide-header-sub">Telling apart the different types of skin damage — and why it matters</div></div>
+      <i class="ti ti-chevron-down guide-chevron" id="gc-pucat"></i>
+    </div>
+    <div class="guide-body" id="gb-pucat">
+      <div class="guide-intro">Not all skin damage is a pressure ulcer — and getting the classification right matters for reporting, treatment, and protecting your patient. Think of it like identifying different animals — they might look similar, but the differences change everything about how you respond.</div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ef9f27"></span>Category 1 — redness that will not go away</div>
+          <div class="guide-simple">The skin is red but completely in one piece — not broken or blistered. Press the red area firmly for three seconds and release. If the redness does not go white and come back — it does not blanch — this is a Category 1. The skin is under stress from pressure, sending you an early warning signal. Act now and you can often stop it getting worse.</div>
+          <div class="guide-analogy">🚦 Like a yellow warning light on a car dashboard — nothing has broken yet, but act now before something does.</div>
+          <span class="guide-action">Action: Relieve pressure immediately. Reposition the patient. Check pressure-relieving equipment. Document and monitor. Not normally reportable but must be recorded on RIO.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#ba7517"></span>Category 2 — shallow wound, blister, or raw area</div>
+          <div class="guide-simple">The very top layers of skin have been lost. It looks like a shallow open wound with a pink or red wound bed, or an intact or burst blister. The damage has not gone deeper than the upper layers of skin. With good pressure relief and the right dressing, these can heal well — but the cause must be addressed or it will recur or deepen.</div>
+          <div class="guide-analogy">🩹 Like a graze from falling off a bike — the surface is damaged and raw, but the deeper layers underneath are still intact.</div>
+          <span class="guide-action">Action: Document clearly on RIO with a photograph. Address the pressure cause. Check local policy on reporting.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#e24b4a"></span>Category 3 — deep wound with fat visible</div>
+          <div class="guide-simple">The wound has gone all the way through all skin layers and you can see the yellowish fatty tissue underneath — it looks a bit like yellow chicken fat. Bone, muscle, and tendons are not visible. Category 3 wounds are serious and require formal reporting if they developed while the patient was in your care.</div>
+          <div class="guide-analogy">🏗️ Like a hole in the ground that has gone through topsoil into clay — deep enough to be very serious, but not yet all the way to bedrock.</div>
+          <span class="guide-action">Action: Datix is required. Complete the full reporting pathway — RAQS, safeguarding form, Duty of Candour. Refer to TVN urgently.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#a32d2d"></span>Category 4 — deepest wound, bone or tendon exposed</div>
+          <div class="guide-simple">The wound is extremely deep. You can see or feel bone, tendons, or muscle. These are the most serious pressure injuries and carry significant risks including bone infection (osteomyelitis). They are always a clinical emergency and must be escalated immediately on the day of discovery.</div>
+          <div class="guide-analogy">⛏️ Like a hole dug all the way down to the structural foundations of a building — the core integrity is now directly at risk.</div>
+          <span class="guide-action">Action: Immediate Datix the same day. Inform clinical lead today. Urgent TVN referral. All reporting steps begin immediately. Contact GP for medical review.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#6d28d9"></span>Deep tissue injury (DTI)</div>
+          <div class="guide-simple">The surface of the skin looks intact — not broken, not even blistered — but deep underneath there is serious damage to muscle and fat from sustained pressure. The area may look purple, maroon, or very dark red. It may feel boggy and soft or harder than surrounding skin. DTI is one of the hardest things to spot because you are looking at an injury through intact skin, and it can rapidly deteriorate to Category 3 or 4.</div>
+          <div class="guide-analogy">🍌 Like a banana that looks fine on the outside but is brown and mushy inside — the real damage is hidden below the surface.</div>
+          <span class="guide-action">Action: Document carefully with a photograph. Reassess within 24 hours — DTI can change dramatically very quickly. Maximise pressure relief immediately.</span>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#888780"></span>Unstageable</div>
+          <div class="guide-simple">There is clearly a significant wound, but it is covered by thick dark eschar or dense yellow-green slough, so you cannot see how deep it actually goes. You cannot classify it as Category 3 or 4 until that covering is safely removed. Record it as unstageable and explain why in your notes.</div>
+          <div class="guide-analogy">🌫️ Like trying to estimate the depth of a pond covered in thick fog — you know it is significant, but the fog must clear before you can say exactly how deep.</div>
+          <span class="guide-action">Action: Never debride eschar on the feet without vascular assessment. Refer to TVN. Document clearly as unstageable with the reason why.</span>
+        </div>
+        <div class="guide-item full-w">
+          <div class="guide-item-name"><span class="gi-dot" style="background:#16b887"></span>MASD — moisture lesion (NOT a pressure ulcer)</div>
+          <div class="guide-simple">This looks like a wound and can cause real distress and skin breakdown — but it was caused by moisture, not pressure. It appears in areas that are regularly wet: skin folds, the perianal area, or around wound edges. The key difference is that MASD has fuzzy, irregular edges and is not sitting over a bony prominence. It responds to completely different treatment — barrier creams and addressing the moisture source, not pressure relief.</div>
+          <div class="guide-analogy">☔ Like the difference between rust from water damage and a dent from a hammer — both damage the surface, but from completely different causes needing completely different fixes.</div>
+          <span class="guide-action">Action: Do NOT record or report as a pressure ulcer — this is a different diagnosis entirely. Manage the moisture source. Apply barrier cream every visit. Document as MASD on RIO.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /full -->
+
+</div><!-- /app -->
+
+<script>
+// DATE
+(function(){
+  var n=new Date();
+  document.getElementById('hdr-dt').innerHTML=
+    n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'<br>'+
+    n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+})();
+
+// SPLASH
+setTimeout(function(){document.getElementById('splash').classList.add('gone');},2200);
+
+// CHIP HELPERS
+function pick(el,groupId){
+  var grp=document.getElementById(groupId);
+  if(grp) grp.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on','ow');});
+  el.classList.add('on');
+  uRec(); uNote();
+}
+function tog(el){el.classList.toggle('on'); uRec(); uNote();}
+
+function chipVal(id){
+  var el=document.getElementById(id); if(!el) return '';
+  var on=el.querySelector('.chip.on'); return on?on.textContent.trim():'';
+}
+function infSigns(){
+  var el=document.getElementById('c-inf'); if(!el) return [];
+  return Array.from(el.querySelectorAll('.chip.on,.chip.ow')).map(function(c){return c.textContent.trim();});
+}
+
+// DRESSING MAP
+var DM={
+  'Necrotic':        {lo:'DuoDERM® Extra Thin',          hi:'AQUACEL® Extra™',                     sec:'Kliniderm Foam Silicone NA'},
+  'Sloughy':         {lo:'Urgotul Plas Pad / Urgostart', hi:'Flaminal / AQUACEL® Extra™',          sec:'Urgostart Plus Border'},
+  'Granulating':     {lo:'AQUACEL® Foam Pro',            hi:'AQUACEL® Foam Pro / AQUACEL® Ribbon', sec:'Kliniderm Foam Silicone NA'},
+  'Epithelialising': {lo:'Kliniderm Foam Silicone NA',   hi:'AQUACEL® Foam Pro',                   sec:'Kliniderm Foam Silicone adhesive'},
+  'Infected':        {lo:'AQUACEL® Ag+ Extra™ / Inadine',hi:'AQUACEL® Ag+ Extra™ / Acticoat Flex 3',sec:'Kliniderm Foam Silicone NA'},
+  'Fungating':       {lo:'Mepilex One / Atrauman',       hi:'Mepilex Border',                      sec:'Refer to TVN for specialist advice'}
+};
+
+function uRec(){
+  var tissue=chipVal('c-tissue'), moist=chipVal('c-moist'), inf=infSigns();
+  var d=DM[tissue]; if(!d) return;
+  var hi=(moist==='High'||moist==='Severe');
+  var prim=(inf.length>0&&tissue==='Granulating')?DM['Infected'][hi?'hi':'lo']:d[hi?'hi':'lo'];
+  document.getElementById('rec-p').textContent=prim;
+  document.getElementById('rec-s').textContent='Secondary: '+d.sec;
+  var parts=[tissue,moist?moist+' exudate':'',inf.length>0?'Infection signs: '+inf.join(', '):''].filter(Boolean);
+  document.getElementById('rec-r').textContent=parts.join(' · ');
+  document.getElementById('swab-alert').style.display=inf.length>0?'flex':'none';
+}
+
+// PAIN
+var painScore=0;
+var painLbls=['None','Minimal','Mild','Mild','Moderate','Moderate','Moderate','Severe','Severe','Very severe','Worst possible'];
+function spain(n,el){
+  painScore=n;
+  document.querySelectorAll('.pain-n').forEach(function(p){p.classList.remove('on');});
+  el.classList.add('on');
+  document.getElementById('pain-disp').textContent=n+' / 10 — '+painLbls[n];
+  uNote();
+}
+
+// ABPI
+function calcAbpi(){
+  var a=parseFloat(document.getElementById('abpi-ankle').value);
+  var b=parseFloat(document.getElementById('abpi-brachial').value);
+  var el=document.getElementById('abpi-out');
+  if(!a||!b||b===0){el.style.display='none';return;}
+  var r=(a/b).toFixed(2);
+  el.style.display='block';
+  document.getElementById('abpi-val').textContent=r;
+  el.className='abpi-box';
+  var lbl=document.getElementById('abpi-lbl');
+  if(r<0.6){el.classList.add('er');lbl.textContent='Urgent vascular referral — no compression';}
+  else if(r<0.8){el.classList.add('wn');lbl.textContent='Mixed disease — reduced compression only';}
+  else if(r<=1.3){el.classList.add('ok');lbl.textContent='Full compression — safe to compress';}
+  else{el.classList.add('er');lbl.textContent='Calcification suspected — vascular referral';}
+}
+
+// MUST
+var mustV={bmi:0,wl:1,ill:0};
+
+function updateMustResult(){
+  var tot=mustV.bmi+mustV.wl+mustV.ill;
+  var n=document.getElementById('must-n'),c=document.getElementById('must-c'),a=document.getElementById('must-adv'),ab=document.getElementById('must-ab');
+  var sb=document.getElementById('score-bmi'),sw=document.getElementById('score-wl'),si=document.getElementById('score-ill'),st=document.getElementById('score-total');
+  if(sb) sb.textContent=mustV.bmi;
+  if(sw) sw.textContent=mustV.wl;
+  if(si) si.textContent=mustV.ill;
+  if(st) st.textContent=tot;
+  if(n) { n.textContent=tot; n.className='score-n'; }
+  if(c) c.className='score-c';
+  if(ab) ab.className='ab';
+  if(tot===0){
+    if(n) n.classList.add('lo');
+    if(c) { c.classList.add('lo'); c.textContent='Low risk'; }
+    if(ab) ab.classList.add('ab-g');
+    if(a) a.textContent='Routine clinical care. Repeat screening monthly (community) or weekly (hospital). No specific nutritional intervention required at this time.';
+  } else if(tot===1){
+    if(n) n.classList.add('me');
+    if(c) { c.classList.add('me'); c.textContent='Medium risk'; }
+    if(ab) ab.classList.add('ab-w');
+    if(a) a.textContent='Observe. Document dietary intake. Repeat screening weekly (hospital) or monthly (community). Advise on food fortification, high-protein diet and adequate fluid intake. Consider dietitian referral if no improvement within 1–2 weeks.';
+  } else {
+    if(n) n.classList.add('hi');
+    if(c) { c.classList.add('hi'); c.textContent='High risk — refer to dietitian'; }
+    if(ab) ab.classList.add('ab-r');
+    if(a) a.textContent='Refer to dietitian. Set nutritional goals. Monitor and record dietary intake daily. Treat underlying cause where possible. Consider oral nutritional supplements (e.g. Fortisip). Increase frequency of monitoring.';
+  }
+}
+
+function mpick(el,key,val){
+  el.closest('.must-btns').querySelectorAll('.mb').forEach(function(b){b.classList.remove('on');});
+  el.classList.add('on');
+  mustV[key]=val;
+  updateMustResult();
+}
+
+function clearBMICalc(){
+  var h=document.getElementById('must-height-cm'),w=document.getElementById('must-weight-kg');
+  if(h) h.value='';
+  if(w) w.value='';
+  var r=document.getElementById('bmi-result');
+  if(r) r.style.display='none';
+}
+
+function calcBMI(){
+  var h=parseFloat(document.getElementById('must-height-cm').value);
+  var w=parseFloat(document.getElementById('must-weight-kg').value);
+  var res=document.getElementById('bmi-result');
+  if(!h||!w||h<100||h>220||w<20||w>300){if(res)res.style.display='none';return;}
+  var bmi=w/((h/100)*(h/100));
+  var bmiRound=bmi.toFixed(1);
+  var score,cat,col;
+  if(bmi>20){score=0;cat='BMI >20 — Score 0';col='var(--g700)';}
+  else if(bmi>=18.5){score=1;cat='BMI 18.5–20 — Score 1';col='var(--a600)';}
+  else{score=2;cat='BMI <18.5 — Score 2 (underweight)';col='var(--r600)';}
+  document.getElementById('bmi-val').textContent=bmiRound;
+  document.getElementById('bmi-score-display').textContent=score;
+  document.getElementById('bmi-score-display').style.color=col;
+  document.getElementById('bmi-category').textContent=cat;
+  document.getElementById('bmi-category').style.color=col;
+  if(res) res.style.display='block';
+  // Auto-select the correct button and update score
+  ['bmi-btn-0','bmi-btn-1','bmi-btn-2'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.remove('on');
+  });
+  var btnId='bmi-btn-'+score;
+  var btn=document.getElementById(btnId);
+  if(btn) btn.classList.add('on');
+  mustV.bmi=score;
+  updateMustResult();
+}
+
+function calcWeightLoss(){
+  var prev=parseFloat(document.getElementById('prev-weight').value);
+  var curr=parseFloat(document.getElementById('curr-weight').value);
+  var res=document.getElementById('wl-result');
+  if(!prev||!curr||prev<=0||curr<=0){if(res)res.style.display='none';return;}
+  var pct=((prev-curr)/prev)*100;
+  var score,msg,bg,col;
+  if(pct<0){
+    msg='Weight gained ('+Math.abs(pct).toFixed(1)+'%) — Score 0';
+    score=0;bg='var(--g50)';col='var(--g700)';
+  } else if(pct<5){
+    score=0;msg='Weight loss '+pct.toFixed(1)+'% — Score 0 (less than 5%)';bg='var(--g50)';col='var(--g700)';
+  } else if(pct<=10){
+    score=1;msg='Weight loss '+pct.toFixed(1)+'% — Score 1 (5–10%)';bg='var(--a100)';col='var(--a600)';
+  } else {
+    score=2;msg='Weight loss '+pct.toFixed(1)+'% — Score 2 (greater than 10%)';bg='var(--r100)';col='var(--r600)';
+  }
+  if(res){
+    res.style.display='block';
+    res.style.background=bg;
+    res.style.color=col;
+    res.style.border='1px solid '+col;
+    res.textContent=msg;
+  }
+  ['wl-btn-0','wl-btn-1','wl-btn-2'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.remove('on');
+  });
+  var btnId='wl-btn-'+score;
+  var btn=document.getElementById(btnId);
+  if(btn) btn.classList.add('on');
+  mustV.wl=score;
+  updateMustResult();
+}
+
+// TRACKER
+var visits=[
+  {date:'07 May',len:4,wid:3,dep:1,dr:'AQUACEL Foam Pro'},
+  {date:'14 May',len:3.5,wid:2.8,dep:0.8,dr:'AQUACEL Foam Pro · Infection signs noted'},
+  {date:'21 May',len:3,wid:2.5,dep:0.6,dr:'Flaminal Forte · Swab taken'},
+  {date:'28 May',len:2.5,wid:2.2,dep:0.4,dr:'AQUACEL Ag+ · Kliniderm secondary'}
+];
+var bColors=['#e24b4a','#ef9f27','#ba7517','#639922','#3b6d11'];
+function renderTracker(){
+  var max=Math.max.apply(null,visits.map(function(v){return v.len*v.wid;}));
+  var bars=document.getElementById('trend-bars'); bars.innerHTML='';
+  visits.forEach(function(v,i){
+    var area=(v.len*v.wid).toFixed(1),pct=Math.round(v.len*v.wid/max*100);
+    var col=bColors[Math.min(i,bColors.length-1)];
+    var arr=i===0?'—':(v.len*v.wid<visits[i-1].len*visits[i-1].wid?'↓':'↑');
+    var ac=arr==='↓'?'#3b6d11':arr==='↑'?'#be123c':'#888780';
+    bars.innerHTML+='<div class="tr-row"><div class="tr-wk">'+v.date+'</div><div class="tr-bg"><div class="tr-fill" style="width:'+pct+'%;background:'+col+'"><span>'+area+' cm²</span></div></div><div class="tr-arrow" style="color:'+ac+'">'+arr+'</div></div>';
+  });
+  if(visits.length>=2){
+    var first=visits[0].len*visits[0].wid,last=visits[visits.length-1].len*visits[visits.length-1].wid;
+    var pct=Math.round((1-last/first)*100),imp=last<first;
+    var badge=document.getElementById('trend-badge');
+    badge.textContent=imp?'Improving':'Not improving';
+    badge.style.background=imp?'var(--g50)':'var(--r100)';
+    badge.style.color=imp?'var(--g700)':'var(--r600)';
+    document.getElementById('trend-pct').textContent=Math.abs(pct)+'% '+(imp?'reduction':'increase')+' over '+visits.length+' visits';
+    var rate=(first-last)/(visits.length-1),est=rate>0?Math.round(last/rate):null;
+    document.getElementById('trend-est').textContent=est?'Estimated closure in ~'+est+' visits at current rate':'Wound not reducing — consider TVN referral';
+  }
+  var vh=document.getElementById('vh'); vh.innerHTML='';
+  visits.slice().reverse().forEach(function(v,i){
+    var col=bColors[Math.min(visits.length-1-i,bColors.length-1)];
+    vh.innerHTML+='<div class="vh-row"><div class="vh-dot" style="background:'+col+'"></div><div class="vh-date">'+v.date+'</div><div class="vh-info">'+((v.len*v.wid).toFixed(1))+' cm² · '+v.dr+'</div></div>';
+  });
+}
+function saveVisit(){
+  var l=parseFloat(document.getElementById('tl').value),w=parseFloat(document.getElementById('tw').value);
+  if(!l||!w){alert('Please enter at least length and width.');return;}
+  var d=parseFloat(document.getElementById('tdep').value||0),dr=document.getElementById('tdr').value||'Not recorded';
+  var dt=new Date();
+  visits.push({date:dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),len:l,wid:w,dep:d,dr:dr});
+  ['tl','tw','tdep','tdr'].forEach(function(id){document.getElementById(id).value='';});
+  renderTracker();
+}
+
+// PU CLASSIFIER
+var puData={
+  cat1:{
+    name:'Category 1',
+    badge:'Monitor — not reportable',
+    bg:'var(--a100)',col:'var(--a600)',type:'ab-w',
+    desc:'Non-blanchable erythema of intact skin. Area may be warmer, cooler, firm, or soft compared to adjacent tissue.',
+    alert:'Implement pressure relief immediately. Document on RIO as a Category 1 finding. Reassess at next visit.',
+    diff:'Test by pressing firmly for 3 seconds — if redness blanches and returns it is NOT Category 1.',
+    dressing_goal:'Protect and offload. Skin is intact — aim is prevention of breakdown, not wound treatment.',
+    dressing_primary:'Mepilex Border / Allevyn Lite Adhesive (silicone protective foam)',
+    dressing_secondary:'No secondary required — single layer protective dressing only',
+    dressing_notes:'Apply a thin silicone-bordered foam to protect from pressure and friction. Do NOT use adhesive dressings that may damage fragile skin on removal. Ensure pressure relief mattress/cushion is in place and repositioning plan is documented.',
+    additional:'Reassess at every visit. Escalate to Cat 2 if skin breaks down. Document as Cat 1 on RIO — no Datix required.'
+  },
+  cat2:{
+    name:'Category 2',
+    badge:'Document on RIO',
+    bg:'var(--a100)',col:'var(--a600)',type:'ab-w',
+    desc:'Partial thickness skin loss of dermis. Presents as a shallow open ulcer with pink or red wound bed, or as an intact or open/ruptured blister.',
+    alert:'Document on RIO with photo. Assess pressure-relieving equipment. Ensure MASD is excluded as a diagnosis.',
+    diff:'NOT skin tears, tape burns, or incontinence-associated dermatitis — these should NOT be classified as Category 2 pressure ulcers.',
+    dressing_goal:'Maintain moist wound environment, protect from infection, manage low to moderate exudate.',
+    dressing_primary:'Low exudate: DuoDERM Extra Thin / Mepilex Border Lite. Moderate exudate: AQUACEL Foam Pro / Mepilex Border.',
+    dressing_secondary:'No secondary usually required — single-layer dressing is appropriate at this stage.',
+    dressing_notes:'For intact blisters: do not de-roof — apply a non-adhesive foam over the top. For open blisters or raw surface: use a thin silicone-bordered foam. Change every 3–5 days or sooner if saturated. Ensure all pressure is relieved from the area.',
+    additional:'Review weekly as minimum. Escalate to TVN if not improving in 2 weeks or if wound is deepening. Ensure repositioning chart is in place.'
+  },
+  cat3:{
+    name:'Category 3',
+    badge:'Report required — Datix',
+    bg:'var(--r100)',col:'var(--r600)',type:'ab-r',
+    desc:'Full thickness skin loss. Subcutaneous fat may be visible but bone, tendon or muscle not exposed. Slough may be present. May include undermining and tunnelling.',
+    alert:'Cat 3 acquired in care — complete Datix, RAQS, safeguarding form, and Duty of Candour within 5 working days.',
+    diff:'Distinguish from MASD: pressure ulcers occur over bony prominences with defined edges. MASD occurs in moisture-exposed areas without defined margins.',
+    dressing_goal:'Manage exudate, debride slough, prevent infection, fill cavity or undermining, promote granulation.',
+    dressing_primary:'AQUACEL Extra / AQUACEL Ribbon (for cavity or undermining). Flaminal Forte (for sloughy wound bed). AQUACEL Ag+ Extra (if infection signs present).',
+    dressing_secondary:'Kliniderm Foam Silicone Non-Adhesive / Mepilex Border. Urgostart Plus Border (if low exudate).',
+    dressing_notes:'If cavity or undermining present: pack fully with AQUACEL Ribbon or Flaminal — do not leave dead space. If sloughy: use Flaminal Forte for autolytic debridement. If infected: switch to antimicrobial primary (Ag+). Change frequency: daily to every 3 days depending on exudate. Refer to TVN urgently.',
+    additional:'Datix: Complete same day. Reporting pathway: Datix → RAQS → Safeguarding → Duty of Candour → sign off within 5 working days.'
+  },
+  cat4:{
+    name:'Category 4',
+    badge:'Urgent — report immediately',
+    bg:'var(--r100)',col:'var(--r600)',type:'ab-r',
+    desc:'Full thickness tissue loss with exposed bone, tendon or muscle. Slough or eschar may be present. Often includes undermining and tunnelling.',
+    alert:'Immediate Datix required. Inform clinical lead today. Safeguarding, RAQS, Duty of Candour mandatory. Refer to TVN urgently.',
+    diff:'These wounds are always deep even if the surface opening appears small. Do not underestimate depth.',
+    dressing_goal:'Manage heavy exudate, prevent and treat infection, fill cavity, protect exposed structures. Urgent specialist referral required.',
+    dressing_primary:'AQUACEL Ag+ Extra or Acticoat Flex 3 (antimicrobial — infection risk is high). AQUACEL Ribbon for cavity packing.',
+    dressing_secondary:'Kliniderm Foam Silicone Non-Adhesive or DryMax Super for very heavy exudate.',
+    dressing_notes:'High risk of deep infection including osteomyelitis. Use antimicrobial primary at every change. Pack any cavity or tunnelling fully with ribbon dressing. Do NOT apply adhesive dressings directly to fragile peri-wound skin. Change daily or every 2 days. TVN referral is mandatory — do not manage alone.',
+    additional:'Datix: Immediate same day. Inform clinical lead today. All reporting steps mandatory. Consider GP referral for systemic antibiotics if signs of infection. Risk of sepsis — monitor vital signs at every visit.'
+  },
+  dti:{
+    name:'Deep tissue injury (DTI)',
+    badge:'Urgent monitoring',
+    bg:'var(--p100)',col:'var(--p600)',type:'ab-b',
+    desc:'Purple or maroon localised area of discoloured intact skin or blood-filled blister due to damage of underlying soft tissue from pressure or shear.',
+    alert:'Not reportable as a PU but document fully on RIO with preventative measures. Reassess within 24 hours — DTI can rapidly deteriorate to Cat 3/4.',
+    diff:'May feel boggy or firmer than surrounding skin. Can progress to Cat 3 or 4 within days. Implement pressure relief immediately.',
+    dressing_goal:'Protect intact skin from further trauma, offload completely, monitor for deterioration.',
+    dressing_primary:'Mepilex Border or Allevyn Gentle Border (silicone foam — protects without damaging fragile skin). Mepitel One if very fragile skin.',
+    dressing_secondary:'No secondary required at this stage — single protective layer only.',
+    dressing_notes:'Skin is currently intact — do not apply anything that will damage it on removal. Use a soft silicone-bordered foam to cushion and protect. Photograph at every visit as DTI can deteriorate rapidly to Cat 3/4 within 24–72 hours. Ensure ALL pressure is removed from the area immediately. Reassess within 24 hours.',
+    additional:'Not currently reportable as a pressure ulcer but document fully on RIO. If it deteriorates to an open wound, reclassify and initiate reporting pathway as appropriate.'
+  },
+  unst:{
+    name:'Unstageable — full thickness',
+    badge:'Refer to TVN',
+    bg:'var(--a100)',col:'var(--a600)',type:'ab-w',
+    desc:'Full thickness tissue loss in which the base is covered by slough or eschar. True depth cannot be determined until it is removed.',
+    alert:'Do not debride stable eschar on heels without vascular assessment. Refer to TVN. Document reason for unstageable classification.',
+    diff:'Once slough or eschar is safely removed, the wound can be reclassified as Category 3 or 4.',
+    dressing_goal:'Facilitate safe debridement of slough or eschar where appropriate, manage exudate, prevent infection. TVN guidance required.',
+    dressing_primary:'Flaminal Forte or AQUACEL Extra for sloughy wounds requiring autolytic debridement. NOTE: If stable dry eschar on heel — do NOT debride. Refer to TVN.',
+    dressing_secondary:'Kliniderm Foam Silicone Non-Adhesive or Mepilex Border.',
+    dressing_notes:'DO NOT debride eschar on the heels without a vascular assessment — stable heel eschar is a natural biological cover and debridement could cause serious harm. For other locations with slough: Flaminal Forte promotes autolytic debridement safely. Once the wound base is visible the wound can be reclassified. TVN referral is mandatory for all unstageable wounds.',
+    additional:'Document clearly as unstageable with the reason stated. Refer to TVN before any debridement. Review after each dressing change and reclassify when possible.'
+  },
+  masd:{
+    name:'Moisture lesion (MASD)',
+    badge:'NOT a pressure ulcer',
+    bg:'var(--g50)',col:'var(--g700)',type:'ab-g',
+    desc:'Skin damage caused by prolonged moisture exposure — urine, faeces, wound exudate, or sweat. Diffuse redness in skin folds or perineal area.',
+    alert:'Address the moisture source. Apply barrier cream every visit. Does NOT require Datix. Document as MASD — NOT as a pressure ulcer.',
+    diff:'Key distinction: MASD has diffuse irregular edges in moist areas. Pressure ulcers have defined margins over bony prominences.',
+    dressing_goal:'Protect skin from moisture, repair skin barrier, address the source of moisture.',
+    dressing_primary:'Cavilon No Sting Barrier Film or Cream (apply at every visit as primary skin protection). Mepitel One or Silic Soft if skin has broken down.',
+    dressing_secondary:'Absorbent continence products to manage moisture source. No wound dressing required unless skin has broken down.',
+    dressing_notes:'Priority is addressing the SOURCE of moisture, not just covering the skin. Review continence management or drainage causing the moisture. Apply barrier film or cream to all affected skin at every visit. If skin has broken down, use a gentle silicone contact layer to protect the raw area. Do NOT use hydrocolloids or adhesive dressings on moisture-damaged skin.',
+    additional:'Document as MASD — do NOT record as a pressure ulcer. No Datix required. Review continence care plan. Consider referral to continence advisor if incontinence is the cause.'
+  }
+};
+function pucat(key){
+  var d=puData[key]; if(!d) return;
+  // Classifier card
+  document.getElementById('pu-badge').textContent=d.badge;
+  document.getElementById('pu-badge').style.background=d.bg;
+  document.getElementById('pu-badge').style.color=d.col;
+  document.getElementById('pu-name').textContent=d.name;
+  document.getElementById('pu-desc').textContent=d.desc;
+  document.getElementById('pu-alert-wrap').innerHTML='<div class="ab '+d.type+'"><i class="ti ti-alert-triangle"></i><p>'+d.alert+'</p></div>';
+  document.getElementById('pu-diff').textContent=d.diff;
+  // Dressing recommendation card
+  document.getElementById('pu-dress-heading').textContent='Dressing recommendations — '+d.name;
+  document.getElementById('pu-dress-goal').textContent=d.dressing_goal;
+  document.getElementById('pu-dress-primary').textContent=d.dressing_primary;
+  document.getElementById('pu-dress-secondary').textContent=d.dressing_secondary;
+  document.getElementById('pu-dress-notes').textContent=d.dressing_notes;
+  document.getElementById('pu-dress-additional').textContent=d.additional;
+  // Update PU note
+  uPuNote();
+}
+
+function uPuNote(){
+  var selEl=document.getElementById('pu-select');
+  var key=selEl?selEl.value:'';
+  var d=puData[key]||{name:'[category not selected]',badge:'',dressing_goal:'',dressing_primary:'',dressing_secondary:'',dressing_notes:'',additional:''};
+  var loc=document.getElementById('pu-location').value.trim()||'[location not recorded]';
+  var pl=parseFloat(document.getElementById('pu-len').value||0);
+  var pw=parseFloat(document.getElementById('pu-wid').value||0);
+  var pd=parseFloat(document.getElementById('pu-dep').value||0);
+  var dims=(pl&&pw)?pl+'cm × '+pw+'cm'+(pd?' × '+pd+'cm deep':''):'[dimensions not recorded]';
+  var area=(pl&&pw)?' (Area: '+(pl*pw).toFixed(1)+' cm²)':'';
+  var primUsed=document.getElementById('pu-dressing-used-primary').value.trim()||'[primary dressing not entered]';
+  var secUsed=document.getElementById('pu-dressing-used-secondary').value.trim()||'[secondary dressing not entered]';
+  var equip=document.getElementById('pu-equipment').value.trim()||'[not recorded]';
+  var clin=document.getElementById('pu-clinician').value.trim()||'[Clinician name and role]';
+  var rv=document.getElementById('pu-review-date').value?new Date(document.getElementById('pu-review-date').value).toLocaleDateString('en-GB'):'[not set]';
+  var plan=document.getElementById('pu-plan-notes').value.trim()||'Review at next scheduled visit.';
+  var today=new Date().toLocaleDateString('en-GB');
+  var time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  var note=
+    'PRESSURE ULCER ASSESSMENT & MANAGEMENT NOTE\n'+
+    'Date: '+today+' | Time: '+time+'\n\n'+
+    '──────────────────────────────────\n'+
+    'PRESSURE ULCER CLASSIFICATION\n'+
+    '──────────────────────────────────\n'+
+    'Classification: '+d.name+'\n'+
+    'Location: '+loc+'\n'+
+    'Dimensions: '+dims+area+'\n\n'+
+    '──────────────────────────────────\n'+
+    'DRESSING APPLIED\n'+
+    '──────────────────────────────────\n'+
+    'Primary dressing: '+primUsed+'\n'+
+    'Secondary dressing: '+secUsed+'\n'+
+    'Previous dressing removed and condition documented. Wound cleansed with normal saline.\n\n'+
+    '──────────────────────────────────\n'+
+    'PRESSURE RELIEF & EQUIPMENT\n'+
+    '──────────────────────────────────\n'+
+    'Equipment in place: '+equip+'\n'+
+    'Repositioning plan: Documented and in place / [amend as appropriate]\n'+
+    'Photo taken and uploaded to RIO: Yes / [amend if not done]\n\n'+
+    '──────────────────────────────────\n'+
+    'ACTIONS & REPORTING\n'+
+    '──────────────────────────────────\n'+
+    d.additional+'\n\n'+
+    '──────────────────────────────────\n'+
+    'PLAN\n'+
+    '──────────────────────────────────\n'+
+    plan+'\nNext review: '+rv+'\n\n'+
+    '──────────────────────────────────\n'+
+    'Documented by: '+clin+'\n'+
+    'Date: '+today+' | Time: '+time+'\n'+
+    '──────────────────────────────────';
+  var out=document.getElementById('pu-rio-out');
+  if(out) out.textContent=note;
+}
+
+// REPORTING
+var stepsN=0;
+function stepChk(el){
+  var was=el.classList.contains('done');
+  if(was){el.classList.remove('done');el.innerHTML='';stepsN=Math.max(0,stepsN-1);}
+  else{el.classList.add('done');el.innerHTML='<i class="ti ti-check" style="font-size:14px"></i>';stepsN=Math.min(5,stepsN+1);}
+  document.getElementById('rpt-prog').style.width=(stepsN/5*100)+'%';
+  document.getElementById('rpt-lbl').textContent=stepsN+' of 5 steps complete';
+}
+
+// ESCALATION
+function genEsc(){
+  var today=new Date().toLocaleDateString('en-GB');
+  var time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  var t='URGENT CLINICAL ESCALATION\nDate: '+today+' | Time: '+time+
+    '\n\nPatient: [Full name] | NHS: [number]\nAddress: [patient address]'+
+    '\n\nClinical concern identified:\n[Describe the red flag observed — be specific]'+
+    '\n\nClinical findings:\n- Observations: [BP / Pulse / Temp / RR / SpO2]\n- Wound status: [describe]\n- Other findings: [describe]'+
+    '\n\nActions taken:\n- [GP / 999 / Lead] contacted at [time]\n- Patient left in care of [person/service]\n- Photo taken and uploaded: Yes / No\n- Handover to: [name and role]'+
+    '\n\nEscalating clinician: [Your name] | Role: [Band and role]\nContact: [your mobile]\nDocumented: '+today+' '+time;
+  document.getElementById('esc-txt').textContent=t;
+  document.getElementById('esc-card').style.display='block';
+}
+
+// RIO NOTE
+function uNote(){
+  var name='Patient ' + currentPatient;
+  var nhs='See patient record';
+  var site='[wound location not recorded]';
+  var clin=document.getElementById('pt-clin').value.trim()||'[Clinician name and role]';
+  var l=document.getElementById('wl').value,w=document.getElementById('ww').value,d=document.getElementById('wd').value;
+  var dims=(l&&w)?l+'cm × '+w+'cm'+(d?' × '+d+'cm deep':''):'[dimensions not recorded]';
+  var area=(l&&w)?' (Area: '+((parseFloat(l)*parseFloat(w)).toFixed(1))+' cm²)':'';
+  var tissue=chipVal('c-tissue')||'[not recorded]';
+  var moist=chipVal('c-moist')||'[not recorded]';
+  var status=chipVal('c-status')||'[not recorded]';
+  var inf=infSigns(),hasInf=inf.length>0;
+  var plan=document.getElementById('plan-notes').value.trim()||'Review at next scheduled visit.';
+  var rv=document.getElementById('review-date').value?new Date(document.getElementById('review-date').value).toLocaleDateString('en-GB'):'[not set]';
+  var prim=document.getElementById('dressing-primary').value.trim()||'[primary dressing not entered]';
+  var sec=document.getElementById('dressing-secondary').value.trim()||'[secondary dressing not entered]';
+  var today=new Date().toLocaleDateString('en-GB');
+  var time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  var note=
+    'COMMUNITY NURSING VISIT NOTE\n'+
+    'Date: '+today+' | Time: '+time+'\n'+
+    'Patient: '+name+' | NHS No: '+nhs+'\n'+
+    'Wound site: '+site+'\n\n'+
+    '──────────────────────────────────\n'+
+    'WOUND ASSESSMENT (TIMES/SKIN)\n'+
+    '──────────────────────────────────\n'+
+    'Tissue type: '+tissue+'\n'+
+    'Wound status: '+status+'\n'+
+    'Exudate level: '+moist+'\n'+
+    'Wound dimensions: '+dims+area+'\n'+
+    (hasInf?
+      '\nSigns of infection: '+inf.join(', ')+'.\n'+
+      'Action: Wound swab taken and sent to microbiology. Photo taken and uploaded. GP informed.'
+      :'\nNo active signs of infection noted at this visit.')+
+    '\n\n──────────────────────────────────\n'+
+    'PAIN ASSESSMENT\n'+
+    '──────────────────────────────────\n'+
+    'Pain score: '+painScore+' / 10 (NRS) — '+painLbls[painScore]+'\n\n'+
+    '──────────────────────────────────\n'+
+    'DRESSING APPLIED\n'+
+    '──────────────────────────────────\n'+
+    'Primary dressing: '+prim+'\n'+
+    'Secondary dressing: '+sec+'\n'+
+    'Previous dressing removed and documented. Wound cleansed.\n\n'+
+    '──────────────────────────────────\n'+
+    'ACTIONS THIS VISIT\n'+
+    '──────────────────────────────────\n'+
+    (hasInf?'- GP informed — infection signs noted\n- Wound swab taken and sent\n':'')+
+    '- Photograph taken and uploaded to RIO\n'+
+    '- Vital signs recorded\n'+
+    '- Patient/carer education provided re wound care and hygiene\n'+
+    '- Nutritional status discussed\n\n'+
+    '──────────────────────────────────\n'+
+    'PLAN\n'+
+    '──────────────────────────────────\n'+
+    plan+'\nNext review: '+rv+'\n\n'+
+    '──────────────────────────────────\n'+
+    'Documented by: '+clin+'\n'+
+    'Date: '+today+' | Time: '+time+'\n'+
+    '──────────────────────────────────';
+  document.getElementById('rio-out').textContent=note;
+}
+
+// COPY
+function cpBtn(id,btn){
+  var t=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(function(){
+    btn.innerHTML='<i class="ti ti-check"></i> Copied!';
+    btn.classList.add('done');
+    setTimeout(function(){btn.innerHTML='<i class="ti ti-copy"></i> Copy to clipboard';btn.classList.remove('done');},2500);
+  }).catch(function(){
+    var r=document.createRange();r.selectNode(document.getElementById(id));
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+  });
+}
+
+// GUIDE ACCORDION
+function gOpen(id){
+  var body=document.getElementById('gb-'+id);
+  var chev=document.getElementById('gc-'+id);
+  var isOpen=body.style.display==='block';
+  body.style.display=isOpen?'none':'block';
+  chev.style.transform=isOpen?'rotate(0deg)':'rotate(180deg)';
+}
+
+// ── PATIENT SESSION MANAGER ──
+var ALPHABET = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+var currentPatient = 'A';
+var activePatients = ['A','B','C','D','E'];
+var nextPatientIndex = 5; // next letter to add (F=5)
+var savedVisits = []; // array of {id, patient, type, date, time, summary, note}
+var visitCounter = 0;
+
+function switchPatient(letter, el) {
+  currentPatient = letter;
+  // Update tabs
+  document.querySelectorAll('.psm-tab').forEach(function(t){ t.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  // Update current label
+  var cl = document.getElementById('psm-current');
+  if(cl) cl.textContent = 'Viewing: Patient ' + letter;
+  // Update patient labels in note cards
+  var rl = document.getElementById('rio-patient-label');
+  if(rl) rl.textContent = 'Patient ' + letter;
+  var pl = document.getElementById('pu-patient-label');
+  if(pl) pl.textContent = 'Patient ' + letter;
+  // Regenerate notes with new patient label
+  uNote();
+  uPuNote();
+}
+
+function addPatient() {
+  if(nextPatientIndex >= ALPHABET.length) {
+    alert('Maximum 26 patients (A–Z) reached.');
+    return;
+  }
+  var letter = ALPHABET[nextPatientIndex];
+  nextPatientIndex++;
+  activePatients.push(letter);
+  // Add tab
+  var tabs = document.getElementById('psm-tabs');
+  var tab = document.createElement('div');
+  tab.className = 'psm-tab';
+  tab.id = 'psm-tab-' + letter;
+  tab.textContent = 'Patient ' + letter;
+  tab.onclick = (function(l, t){ return function(){ switchPatient(l, t); }; })(letter, tab);
+  tabs.appendChild(tab);
+  // Switch to new patient
+  switchPatient(letter, tab);
+}
+
+function saveVisitRecord(type) {
+  // Get the note content
+  var noteId = type === 'wound' ? 'rio-out' : 'pu-rio-out';
+  var noteEl = document.getElementById(noteId);
+  var noteText = noteEl ? noteEl.textContent.trim() : '';
+  if(!noteText || noteText.indexOf('[') === 0) {
+    alert('Please generate a note first before saving.');
+    return;
+  }
+  var now = new Date();
+  var date = now.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+  var time = now.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+  // Get summary info
+  var summary = '';
+  if(type === 'wound') {
+    var tissue = chipVal('c-tissue') || 'not recorded';
+    var moist  = chipVal('c-moist')  || 'not recorded';
+    var status = chipVal('c-status') || 'not recorded';
+    var primD  = document.getElementById('dressing-primary').value.trim()  || 'not entered';
+    var secD   = document.getElementById('dressing-secondary').value.trim() || 'not entered';
+    summary = 'Tissue: ' + tissue + ' | Exudate: ' + moist + ' | Status: ' + status + '\nPrimary: ' + primD + ' | Secondary: ' + secD;
+  } else {
+    var selEl = document.getElementById('pu-select');
+    var puCat = selEl && selEl.value ? document.getElementById('pu-name').textContent : 'not selected';
+    var puLoc = document.getElementById('pu-location').value.trim() || 'not recorded';
+    var puPrim = document.getElementById('pu-dressing-used-primary').value.trim()  || 'not entered';
+    var puSec  = document.getElementById('pu-dressing-used-secondary').value.trim() || 'not entered';
+    summary = 'Category: ' + puCat + ' | Location: ' + puLoc + '\nPrimary: ' + puPrim + ' | Secondary: ' + puSec;
+  }
+  visitCounter++;
+  var visit = {
+    id: visitCounter,
+    patient: currentPatient,
+    type: type,
+    date: date,
+    time: time,
+    summary: summary,
+    note: noteText
+  };
+  savedVisits.push(visit);
+  renderSavedVisits();
+  // Flash feedback
+  var btn = document.getElementById(type === 'wound' ? 'save-wound-btn' : 'save-pu-btn');
+  if(btn) {
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-check"></i> Saved!';
+    btn.style.background = '#3b6d11';
+    setTimeout(function(){ btn.innerHTML = orig; btn.style.background = ''; }, 2000);
+  }
+  // Scroll to saved section
+  var sv = document.getElementById('saved-visits-card');
+  if(sv) sv.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderSavedVisits() {
+  var list = document.getElementById('sv-list');
+  var empty = document.getElementById('sv-empty');
+  var countLabel = document.getElementById('saved-count-label');
+  if(!list) return;
+  if(savedVisits.length === 0) {
+    if(empty) empty.style.display = 'block';
+    list.innerHTML = '';
+    if(countLabel) countLabel.textContent = '0 visits saved';
+    return;
+  }
+  if(empty) empty.style.display = 'none';
+  if(countLabel) countLabel.textContent = savedVisits.length + ' visit' + (savedVisits.length !== 1 ? 's' : '') + ' saved';
+  // Group by patient
+  var grouped = {};
+  savedVisits.forEach(function(v) {
+    if(!grouped[v.patient]) grouped[v.patient] = [];
+    grouped[v.patient].push(v);
+  });
+  var html = '';
+  // Sort patients alphabetically
+  Object.keys(grouped).sort().forEach(function(pat) {
+    var visits = grouped[pat];
+    html += '<div style="background:var(--g50);padding:10px 16px 6px;border-bottom:1px solid var(--g100)">';
+    html += '<span style="font-size:12px;font-weight:700;color:var(--g700);text-transform:uppercase;letter-spacing:.5px">Patient ' + pat + '</span>';
+    html += '<span style="font-size:11px;color:var(--n300);margin-left:8px">' + visits.length + ' visit' + (visits.length!==1?'s':'') + '</span>';
+    html += '</div>';
+    visits.slice().reverse().forEach(function(v) {
+      var typeBg = v.type === 'wound' ? 'background:var(--g50);color:var(--g700)' : 'background:var(--p100);color:var(--p600)';
+      var typeLabel = v.type === 'wound' ? 'Wound visit' : 'Pressure ulcer visit';
+      var notePreview = v.note.substring(0, 200).replace(/</g,'&lt;');
+      html += '<div class="sv-entry">';
+      html += '<div class="sv-entry-head">';
+      html += '<div><span class="sv-patient">Patient ' + v.patient + '</span><span class="sv-type" style="' + typeBg + '">' + typeLabel + '</span></div>';
+      html += '<span class="sv-date">' + v.date + ' at ' + v.time + '</span>';
+      html += '</div>';
+      html += '<div class="sv-detail" style="white-space:pre-line">' + v.summary.replace(/</g,'&lt;') + '</div>';
+      html += '<div class="sv-note-preview">' + notePreview + '...</div>';
+      html += '<div class="sv-actions">';
+      html += '<button class="sv-btn sv-btn-view" onclick="viewVisit(' + v.id + ')"><i class="ti ti-eye"></i> View full note</button>';
+      html += '<button class="sv-btn sv-btn-copy" onclick="copyVisit(' + v.id + ',this)"><i class="ti ti-copy"></i> Copy note</button>';
+      html += '<button class="sv-btn sv-btn-del" onclick="deleteVisit(' + v.id + ')"><i class="ti ti-trash"></i> Delete</button>';
+      html += '</div>';
+      html += '</div>';
+    });
+  });
+  list.innerHTML = html;
+}
+
+function viewVisit(id) {
+  var v = savedVisits.find(function(x){ return x.id === id; });
+  if(!v) return;
+  document.getElementById('sv-modal-title').textContent = 'Patient ' + v.patient + ' — ' + (v.type==='wound'?'Wound':'Pressure Ulcer') + ' Visit — ' + v.date;
+  document.getElementById('sv-modal-note').textContent = v.note;
+  document.getElementById('sv-modal').classList.add('open');
+  // Store current id for copy
+  document.getElementById('sv-modal').dataset.currentId = id;
+}
+
+function closeModal() {
+  document.getElementById('sv-modal').classList.remove('open');
+}
+
+function cpModalNote() {
+  var note = document.getElementById('sv-modal-note').textContent;
+  var btn = document.getElementById('sv-modal-copy-btn');
+  navigator.clipboard.writeText(note).then(function() {
+    btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+    btn.classList.add('done');
+    setTimeout(function(){ btn.innerHTML = '<i class="ti ti-copy"></i> Copy to clipboard'; btn.classList.remove('done'); }, 2500);
+  }).catch(function(){
+    var r = document.createRange();
+    r.selectNode(document.getElementById('sv-modal-note'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+  });
+}
+
+function copyVisit(id, btn) {
+  var v = savedVisits.find(function(x){ return x.id === id; });
+  if(!v) return;
+  navigator.clipboard.writeText(v.note).then(function() {
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+    btn.style.background = 'var(--g50)';
+    setTimeout(function(){ btn.innerHTML = orig; btn.style.background = ''; }, 2000);
+  }).catch(function(){});
+}
+
+function deleteVisit(id) {
+  if(!confirm('Delete this visit record?')) return;
+  savedVisits = savedVisits.filter(function(x){ return x.id !== id; });
+  renderSavedVisits();
+}
+
+// Close modal on overlay click
+document.addEventListener('click', function(e) {
+  var overlay = document.getElementById('sv-modal');
+  if(e.target === overlay) closeModal();
+});
+
+// INIT
+uRec(); uNote(); renderTracker(); updateMustResult();
+pucat('cat3');
+</script>
+</body>
+</html>
